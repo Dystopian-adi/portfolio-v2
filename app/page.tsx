@@ -58,7 +58,7 @@ const HomePage: FC = () => {
               className="inline-block bg-accent p-2 rounded-lg text-sm font-semibold"
               variants={itemVariants}
             >
-              👋 Hi there! I&#39;m Aditya Bhatt
+              👋 Hi there! I&#39;m Aditya Bhatt — PHP &amp; Laravel Developer
             </motion.span>
             <motion.h1
               className="text-3xl md:text-5xl font-extrabold leading-snug"
@@ -70,7 +70,7 @@ const HomePage: FC = () => {
                 animate={{ rotate: [0, -5, 5, -5, 0] }}
                 transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 5 }}
               >
-                Full Stack Developer.
+                PHP &amp; Laravel Developer.
               </motion.span>
               <br />I{' '}
               <motion.span
@@ -102,7 +102,7 @@ const HomePage: FC = () => {
               className="text-base md:text-lg text-gray-300"
               variants={itemVariants}
             >
-              Over 3 years of experience leveraging programming tools to deliver high-quality results. Expert in full stack development with a focus on creating scalable and efficient solutions.
+              I have 5+ years of experience building and maintaining production web applications and APIs, mainly with PHP and Laravel. I work on payment integrations from order creation through webhook processing and settlement, and use React when a project needs it.
             </motion.p>
             <Link href="/contact" passHref>
               <motion.button
