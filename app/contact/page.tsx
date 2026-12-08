@@ -3,12 +3,13 @@
 import { FC, useState } from 'react'
 import Layout from '@/components/layout'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Mail, Phone, MapPin, Github, Linkedin, Twitter, Loader2 } from 'lucide-react'
+import { Mail, MapPin, Github, Linkedin, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
+import { site } from '@/lib/site'
 
 const ContactPage: FC = () => {
   const [formData, setFormData] = useState({
@@ -25,6 +26,7 @@ const ContactPage: FC = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    const form = e.currentTarget
     setIsSubmitting(true)
   
     try {
@@ -33,7 +35,7 @@ const ContactPage: FC = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
       })
   
       if (response.ok) {
@@ -51,15 +53,13 @@ const ContactPage: FC = () => {
   
 
   const contactInfo = [
-    { icon: Mail, text: 'aditya.bhatt717@gmail.com' },
-    { icon: Phone, text: '+91 9974175359' },
-    { icon: MapPin, text: 'Near Lighthouse, Umbergaon Town, Valsad, Gujarat 396170, India' },
+    { icon: Mail, text: site.email },
+    { icon: MapPin, text: 'Hyderabad, India' },
   ]
 
   const socialLinks = [
-    { icon: Github, href: 'https://github.com/' },
-    { icon: Linkedin, href: 'https://linkedin.com/in/adityabhatt707' },
-    { icon: Twitter, href: 'https://twitter.com/' },
+    { icon: Github, href: site.github },
+    { icon: Linkedin, href: site.linkedin },
   ]
 
   return (
@@ -81,7 +81,7 @@ const ContactPage: FC = () => {
             >
               <h2 className="text-3xl font-bold mb-6">Get in Touch</h2>
               <p className="mb-6 text-highlight/80">
-                I&#39;d love to hear from you! Whether you have a question or just want to say hi, feel free to drop a message.
+                I’m open to remote PHP/Laravel backend or full stack roles. Email me directly or send a message using the form.
               </p>
               <div className="space-y-4">
                 {contactInfo.map((item, index) => (
@@ -142,6 +142,8 @@ const ContactPage: FC = () => {
                         value={formData[field as keyof typeof formData]}
                         onChange={handleChange}
                         required
+                        minLength={10}
+                        maxLength={5000}
                         className="w-full bg-primary/10 border-primary/20 text-highlight placeholder-highlight/50 focus:ring-accent focus:border-accent transition-all duration-300"
                         placeholder={`Your ${field} here...`}
                         rows={4}
@@ -154,12 +156,25 @@ const ContactPage: FC = () => {
                         value={formData[field as keyof typeof formData]}
                         onChange={handleChange}
                         required
+                        maxLength={field === 'email' ? 200 : 100}
+                        autoComplete={field}
                         className="w-full bg-primary/10 border-primary/20 text-highlight placeholder-highlight/50 focus:ring-accent focus:border-accent transition-all duration-300"
                         placeholder={field === 'email' ? 'your.email@example.com' : `Your ${field}`}
                       />
                     )}
+                    {field === 'message' && (
+                      <p className="text-sm text-highlight/60">Please include at least 10 characters.</p>
+                    )}
                   </motion.div>
                 ))}
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="absolute -left-[9999px]"
+                />
                 <motion.div
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}

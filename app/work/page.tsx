@@ -13,14 +13,26 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 interface Project {
   title: string
   description: string
-  image: string
+  image?: string
   category: string
   technologies: string[]
-  liveUrl: string
-  githubUrl: string
+  liveUrl?: string
+  githubUrl?: string
 }
 
 const projects: Project[] = [
+  {
+    title: "Donation Platform",
+    description: "A Laravel donation platform with online payments and donor communication. I contributed as part of a team, with 41 merged pull requests between June and October 2026.",
+    category: "Web Application",
+    technologies: ["Laravel 8", "Cashfree", "Twilio"],
+  },
+  {
+    title: "Personal Finance OS",
+    description: "In progress: a personal finance tracker with a Laravel API and React dashboard for projected balances, category spending, and upcoming recurring bills.",
+    category: "Personal Project",
+    technologies: ["Laravel", "React"],
+  },
   {
     title: "Pixaloop Solution",
     description: "A comprehensive digital solutions website offering services in web development, design, and digital marketing. I contributed to the website's development, ensuring a seamless user experience and responsive design.",
@@ -95,10 +107,10 @@ const projects: Project[] = [
   },
   {
     title: "Stokes Heritage Orchard",
-    description: "A desktop application and corresponding website for a retail management solution. My role involved developing the desktop application for efficient retail operations management and synchronizing it with the online platform.",
+    description: "A retail inventory management system delivered as a website and Windows desktop app. I came up with the original idea and wrote most of the code, including barcode workflows, weighing-scale integration, and online syncing.",
     image: "/images/sho.png",
     category: "Desktop Application",
-    technologies: ["PHP", "Python", "Bootstrap"],
+    technologies: ["PHP", "MySQL", "jQuery", "AG Grid", "Python", "ExeOutput"],
     liveUrl: "https://stokes.olivetech.com",
     githubUrl: ""
   }
@@ -196,13 +208,24 @@ const WorkPage: FC = () => {
                   onClick={() => setSelectedProject(project)}
                 >
                   <CardHeader className="p-0 relative overflow-hidden">
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      width={400}
-                      height={300}
-                      className="w-full h-40 sm:h-48 object-cover rounded-t-lg transition-transform duration-300 group-hover:scale-110"
-                    />
+                    {project.image ? (
+                      <Image
+                        src={project.image}
+                        alt={project.title}
+                        width={400}
+                        height={300}
+                        className="w-full h-40 sm:h-48 object-cover rounded-t-lg transition-transform duration-300 group-hover:scale-110"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="flex h-40 items-center justify-center bg-gradient-to-br from-accent via-secondary to-primary sm:h-48"
+                      >
+                        <span className="px-6 text-center text-xl font-bold text-primary">
+                          {project.title}
+                        </span>
+                      </div>
+                    )}
                     <motion.div
                       className="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex items-end justify-start p-2 sm:p-4"
                       initial={{ opacity: 0 }}
@@ -252,13 +275,24 @@ const WorkPage: FC = () => {
                     <X className="h-6 w-6" />
                   </Button>
                 </div>
-                <Image
-                  src={selectedProject.image}
-                  alt={selectedProject.title}
-                  width={400}
-                  height={300}
-                  className="w-full h-48 sm:h-72 md:h-80 object-cover rounded-lg mb-4"
-                />
+                {selectedProject.image ? (
+                  <Image
+                    src={selectedProject.image}
+                    alt={selectedProject.title}
+                    width={400}
+                    height={300}
+                    className="w-full h-48 sm:h-72 md:h-80 object-cover rounded-lg mb-4"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="mb-4 flex h-48 items-center justify-center rounded-lg bg-gradient-to-br from-accent via-secondary to-primary sm:h-72 md:h-80"
+                  >
+                    <span className="px-6 text-center text-2xl font-bold text-primary">
+                      {selectedProject.title}
+                    </span>
+                  </div>
+                )}
                 <p className="text-highlight mb-4">{selectedProject.description}</p>
                 <div className="flex flex-wrap gap-2 mb-4">
                   {selectedProject.technologies.map((tech, index) => (
@@ -267,19 +301,23 @@ const WorkPage: FC = () => {
                     </span>
                   ))}
                 </div>
-                <div className="flex justify-between">
-                  <Button asChild variant="outline" className="bg-highlight/10 hover:bg-highlight/20 text-highlight border-highlight/20">
-                    <a href={selectedProject.liveUrl} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      Live Demo
-                    </a>
-                  </Button>
-                  <Button asChild variant="outline" className="bg-highlight/10 hover:bg-highlight/20 text-highlight border-highlight/20">
-                    <a href={selectedProject.githubUrl} target="_blank" rel="noopener noreferrer">
-                      <Github className="w-4 h-4 mr-2" />
-                      View Code
-                    </a>
-                  </Button>
+                <div className="flex flex-wrap gap-3">
+                  {selectedProject.liveUrl && (
+                    <Button asChild variant="outline" className="bg-highlight/10 hover:bg-highlight/20 text-highlight border-highlight/20">
+                      <a href={selectedProject.liveUrl} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        Live Demo
+                      </a>
+                    </Button>
+                  )}
+                  {selectedProject.githubUrl && (
+                    <Button asChild variant="outline" className="bg-highlight/10 hover:bg-highlight/20 text-highlight border-highlight/20">
+                      <a href={selectedProject.githubUrl} target="_blank" rel="noopener noreferrer">
+                        <Github className="w-4 h-4 mr-2" />
+                        View Code
+                      </a>
+                    </Button>
+                  )}
                 </div>
               </motion.div>
             </motion.div>

@@ -6,6 +6,7 @@ import { useInView } from 'react-intersection-observer'
 import Layout from '@/components/layout'
 import { Button } from '@/components/ui/button'
 import { Github, Linkedin, Mail, ChevronDown } from 'lucide-react'
+import { site } from '@/lib/site'
 
 const AboutPage: FC = () => {
   const [isImageHovered, setIsImageHovered] = useState(false)
@@ -95,20 +96,20 @@ const AboutPage: FC = () => {
                   }}
                   transition={{ duration: 2, repeat: Infinity }}
                 >
-                  Aditya Bhatt
+                  {site.name}
                 </motion.span>
               </motion.h2>
               <motion.h3
                 className="text-2xl md:text-3xl font-bold text-highlight/80"
                 variants={itemVariants}
               >
-                Full Stack Developer
+                PHP & Laravel Developer
               </motion.h3>
               <motion.p
                 className="text-lg md:text-xl text-highlight/70"
                 variants={itemVariants}
               >
-                Crafting digital experiences with code and creativity
+                Building production web applications, APIs, and integrations
               </motion.p>
               <motion.div
                 className="flex justify-center md:justify-start space-x-4"
@@ -121,7 +122,7 @@ const AboutPage: FC = () => {
                   asChild
                 >
                   <motion.a
-                    href="https://github.com/"
+                    href={site.github}
                     target="_blank"
                     rel="noopener noreferrer"
                     whileHover={{ scale: 1.1, rotate: 360 }}
@@ -137,7 +138,7 @@ const AboutPage: FC = () => {
                   asChild
                 >
                   <motion.a
-                    href="https://www.linkedin.com/in/adityabhatt707"
+                    href={site.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                     whileHover={{ scale: 1.1, rotate: 360 }}
@@ -153,7 +154,7 @@ const AboutPage: FC = () => {
                   asChild
                 >
                   <motion.a
-                    href="mailto:aditya.bhatt717@gmail.com"
+                    href={`mailto:${site.email}`}
                     whileHover={{ scale: 1.1, rotate: 360 }}
                     whileTap={{ scale: 0.9 }}
                   >
@@ -189,13 +190,13 @@ const AboutPage: FC = () => {
               >
                 <h4 className="text-2xl font-bold mb-4 text-highlight">My Journey</h4>
                 <p className="text-highlight/80 mb-4">
-                  With over 3 years of experience in Full Stack development, I specialize in building intuitive and responsive web applications. My passion lies in solving complex problems and delivering seamless user experiences.
+                  I’m a PHP developer with 5+ years of experience, and Laravel is the framework I enjoy most. Most of my work has been on production applications: adding features, fixing bugs, upgrading older codebases, and integrating services such as Cashfree recurring payments, webhooks, and Twilio WhatsApp notifications.
                 </p>
                 <p className="text-highlight/80 mb-4">
-                  Proficient in PHP and its frameworks like Laravel and CodeIgniter, as well as modern JavaScript frameworks such as React and Svelte.js, I am always eager to explore and apply new technologies. My goal is to help startups and enterprises bring their digital products to life, enhancing their online presence and user engagement.
+                  I’ve also built projects end to end, including an inventory system delivered as both a website and a Windows desktop app connected to a weighing scale. I’m based in Hyderabad and looking for a remote backend or full stack role on a PHP/Laravel team.
                 </p>
                 <p className="text-highlight/80">
-                  Outside of coding, I enjoy keeping up with tech trends, diving into new hobbies, and exploring the latest gadgets or just unwinding with a good book and a cup of coffee.
+                  My day-to-day toolkit includes PHP, Laravel, CodeIgniter, Yii, MySQL, PostgreSQL, REST APIs, webhooks, React, JavaScript, Git, Docker, and Postman.
                 </p>
 
               </motion.div>
