@@ -1,44 +1,60 @@
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    './app/**/*.{js,ts,jsx,tsx}',
-    './components/**/*.{js,ts,jsx,tsx}',
-    './public/**/*.html',
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './lib/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
-      // colors: {
-      //   primary: '#222831',
-      //   secondary: '#393E46',
-      //   accent: '#00ADB5',
-      //   highlight: '#EEEEEE',
-      //   'primary-rgb': 'rgb(34, 40, 49)',
-      //   'secondary-rgb': 'rgb(57, 62, 70)',
-      //   'accent-rgb': 'rgb(0, 173, 181)',
-      //   'highlight-rgb': 'rgb(238, 238, 238)',
-      // },
-      // colors: {
-      //   primary: '#071952',
-      //   secondary: '#0B666A',
-      //   accent: '#35A29F',
-      //   highlight: '#97FEED',
-      //   'primary-rgb': 'rgb(7, 25, 82)',
-      //   'secondary-rgb': 'rgb(11, 102, 106)',
-      //   'accent-rgb': 'rgb(53, 162, 159)',
-      //   'highlight-rgb': 'rgb(151, 254, 237)',
-      // },
       colors: {
-        primary: '#AD8B73',
-        secondary: '#CEAB93',
-        accent: '#E3CAA5',
-        highlight: '#FFFBE9',
-        'primary-rgb': 'rgb(173, 139, 115)',
-        'secondary-rgb': 'rgb(206, 171, 147)',
-        'accent-rgb': 'rgb(227, 202, 165)',
-        'highlight-rgb': 'rgb(255, 251, 233)',
+        background: 'rgb(var(--background) / <alpha-value>)',
+        surface: 'rgb(var(--surface) / <alpha-value>)',
+        elevated: 'rgb(var(--surface-elevated) / <alpha-value>)',
+        'surface-hover': 'rgb(var(--surface-hover) / <alpha-value>)',
+
+        foreground: 'rgb(var(--foreground) / <alpha-value>)',
+        muted: 'rgb(var(--muted) / <alpha-value>)',
+        subtle: 'rgb(var(--subtle) / <alpha-value>)',
+
+        border: 'rgb(var(--border) / <alpha-value>)',
+        'border-strong': 'rgb(var(--border-strong) / <alpha-value>)',
+
+        accent: 'rgb(var(--accent) / <alpha-value>)',
+        'accent-light': 'rgb(var(--accent-light) / <alpha-value>)',
+      },
+
+      fontFamily: {
+        sans: [
+          'Inter',
+          'ui-sans-serif',
+          'system-ui',
+          'sans-serif',
+        ],
+        display: [
+          'Georgia',
+          'serif',
+        ],
+      },
+
+      maxWidth: {
+        '8xl': '88rem',
+      },
+
+      letterSpacing: {
+        editorial: '-0.045em',
+      },
+
+      boxShadow: {
+        'soft-dark': '0 16px 50px rgb(0 0 0 / 0.25)',
+        'accent-glow': '0 0 40px rgb(var(--accent) / 0.08)',
+      },
+
+      transitionTimingFunction: {
+        editorial: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },
   plugins: [],
 }
-

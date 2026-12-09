@@ -1,41 +1,124 @@
-import { NextResponse } from 'next/server'
-import nodemailer from 'nodemailer'
+import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
+export const runtime = "nodejs";
+
+const esc = (value: string) =>
+  value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+
+    return entities[character];
+  });
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const transporter =
+  process.env.EMAIL_USER && process.env.EMAIL_PASS
+    ? nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
+        },
+      })
+    : null;
 
 export async function POST(request: Request) {
   try {
-    const { name, email, message, website } = await request.json()
-    if (website) return NextResponse.json({ success: true }) // honeypot: bots fill this field
+    const body: unknown = await request.json();
 
-    const valid =
-      typeof name === 'string' && name.trim().length > 0 && name.length <= 100 &&
-      typeof email === 'string' && email.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-      typeof message === 'string' && message.trim().length >= 10 && message.length <= 5000
-    if (!valid) return NextResponse.json({ success: false }, { status: 400 })
-
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !process.env.EMAIL_RECEIVER) {
-      console.error('Contact form: missing EMAIL_* environment variables')
-      return NextResponse.json({ success: false }, { status: 500 })
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid request." },
+        { status: 400 },
+      );
     }
 
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-    })
+    const { name, email, message, website } = body as Record<string, unknown>;
 
-    // Notify only the site owner; no auto-reply, so the form can't be used to send mail to arbitrary addresses.
+    // Honeypot: silently accept bot submissions.
+    if (typeof website === "string" && website.trim()) {
+      return NextResponse.json({ success: true });
+    }
+
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof message !== "string"
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Please provide all required fields." },
+        { status: 400 },
+      );
+    }
+
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanMessage = message.trim();
+
+    const valid =
+      cleanName.length >= 1 &&
+      cleanName.length <= 100 &&
+      cleanEmail.length <= 200 &&
+      emailRegex.test(cleanEmail) &&
+      cleanMessage.length >= 10 &&
+      cleanMessage.length <= 5000;
+
+    if (!valid) {
+      return NextResponse.json(
+        { success: false, error: "Please check your form details." },
+        { status: 400 },
+      );
+    }
+
+    if (!process.env.EMAIL_RECEIVER || !transporter) {
+      console.error("Contact form: missing email configuration.");
+
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Message delivery is temporarily unavailable.",
+        },
+        { status: 503 },
+      );
+    }
+
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
       to: process.env.EMAIL_RECEIVER,
-      replyTo: email,
-      subject: `Portfolio contact: ${name.replace(/[\r\n]+/g, ' ').slice(0, 100)}`,
-      html: `<p><strong>Name:</strong> ${esc(name)}</p><p><strong>Email:</strong> ${esc(email)}</p><p><strong>Message:</strong></p><p>${esc(message).replace(/\n/g, '<br>')}</p>`,
-    })
-    return NextResponse.json({ success: true })
+      replyTo: cleanEmail,
+      subject: `Portfolio contact: ${cleanName.replace(/[\r\n]+/g, " ").slice(0, 100)}`,
+      text: [
+        `Name: ${cleanName}`,
+        `Email: ${cleanEmail}`,
+        "",
+        "Message:",
+        cleanMessage,
+      ].join("\n"),
+      html: `
+        <p><strong>Name:</strong> ${esc(cleanName)}</p>
+        <p><strong>Email:</strong> ${esc(cleanEmail)}</p>
+        <p><strong>Message:</strong></p>
+        <p>${esc(cleanMessage).replace(/\n/g, "<br>")}</p>
+      `,
+    });
+
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Error sending email:', error)
-    return NextResponse.json({ success: false }, { status: 500 })
+    console.error("Contact form submission failed:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Unable to send your message. Please try again later.",
+      },
+      { status: 500 },
+    );
   }
 }
