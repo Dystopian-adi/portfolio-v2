@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, type LucideIcon } from "lucide-react";
 import StarField from "@/components/StarField";
 
-export type Highlight = { icon: LucideIcon; title: string; text: string };
+export type Highlight = { icon: LucideIcon; title: string; text: ReactNode };
 
 type Props = {
   eyebrow?: string;

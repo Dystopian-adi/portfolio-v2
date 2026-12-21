@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useInView, motion, useReducedMotion } from "framer-motion";
+import PageHero from "@/components/PageHero";
 import {
   ArrowUpRight,
   Github,
@@ -34,6 +35,8 @@ const initialFormData: FormData = {
 export default function ContactPage() {
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const visualRef = useRef<HTMLDivElement>(null);
+  const visualInView = useInView(visualRef);
   const shouldReduceMotion = useReducedMotion();
 
   const handleChange = (
@@ -109,138 +112,59 @@ export default function ContactPage() {
     <Layout>
       <main className="min-h-screen overflow-hidden bg-background">
         {/* PAGE INTRO */}
-        <section className="relative isolate flex min-h-[calc(100svh-80px)] flex-col overflow-hidden border-b border-border">
-          {/* SUBTLE AMBIENCE */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-40 top-0 -z-10 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(181,126,78,0.08)_0%,rgba(181,126,78,0.025)_42%,transparent_70%)] blur-2xl"
-          />
-
-          {/* CONTACT VISUAL */}
-          <div className="pointer-events-none absolute -right-[7%] top-[45%] z-0 hidden w-[52%] max-w-[760px] -translate-y-1/2 lg:block">
-            <PageContactVisual
-              shouldReduceMotion={shouldReduceMotion === true}
-              className="h-auto w-full"
-            />
-          </div>
-
-          <div className="mx-auto flex w-[92%] max-w-[1680px] flex-1 flex-col justify-between py-20 sm:py-24 lg:py-28">
-            {/* INTRODUCTION */}
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={{
-                hidden: {},
-                visible: {
-                  transition: {
-                    staggerChildren: shouldReduceMotion ? 0 : 0.14,
-                  },
-                },
-              }}
-              className="my-auto"
-            >
-              <motion.p
-                variants={entrance}
-                className="mb-8 font-mono text-xs font-medium tracking-[0.18em] text-accent"
-              >
-                Get in touch
-              </motion.p>
-
-              <motion.h1
-                variants={entrance}
-                className="max-w-6xl text-[clamp(3.75rem,8vw,8rem)] font-medium leading-[0.94] tracking-[-0.08em] text-foreground"
-              >
-                Have something
-                <br />
-                <span className="font-display font-normal italic text-accent">
-                  in mind?
+        <PageHero
+          eyebrow="Get in touch"
+          title={
+            <>
+              Have something
+              <br />
+              <span className="font-display font-normal italic text-accent">
+                in mind?
+              </span>
+            </>
+          }
+          description="Whether it's a backend engineering opportunity, a project idea or simply a conversation about technology, I'd be glad to hear from you."
+          visual={
+            // Mounted only while on screen, so its animations stop otherwise
+            <div ref={visualRef} className="aspect-square w-full">
+              {visualInView && (
+                <PageContactVisual
+                  shouldReduceMotion={shouldReduceMotion === true}
+                  className="h-auto w-full"
+                />
+              )}
+            </div>
+          }
+          highlights={[
+            {
+              icon: Mail,
+              title: "Email",
+              text: (
+                <a href={`mailto:${site.email}`} className="hover:text-accent">
+                  {site.email}
+                </a>
+              ),
+            },
+            { icon: MapPin, title: "Based in", text: "Hyderabad, India" },
+            {
+              icon: Github,
+              title: "Around the web",
+              text: (
+                <span className="flex gap-4">
+                  {socialLinks.map((social) => (
+                    <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+                      {social.label} ↗
+                    </a>
+                  ))}
                 </span>
-              </motion.h1>
-
-              <motion.p
-                variants={entrance}
-                className="mt-10 max-w-2xl text-base leading-8 text-muted sm:mt-12 sm:text-lg sm:leading-9"
-              >
-                Whether it&apos;s a backend engineering opportunity, a project
-                idea or simply a conversation about technology, I&apos;d be glad
-                to hear from you.
-              </motion.p>
-            </motion.div>
-
-            {/* CONTACT HIGHLIGHTS */}
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.35 }}
-              className="mt-20 grid grid-cols-1 gap-8 border-y border-border py-8 sm:grid-cols-3 sm:gap-8 sm:py-9 lg:mt-24"
-            >
-              <div className="flex items-start gap-4">
-                <Mail
-                  size={19}
-                  strokeWidth={1.5}
-                  className="mt-0.5 shrink-0 text-accent"
-                />
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">
-                    Email
-                  </p>
-                  <a
-                    href={`mailto:${site.email}`}
-                    className="mt-2 block text-sm text-foreground transition-colors hover:text-accent"
-                  >
-                    {site.email}
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <MapPin
-                  size={19}
-                  strokeWidth={1.5}
-                  className="mt-0.5 shrink-0 text-accent"
-                />
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">
-                    Based in
-                  </p>
-                  <p className="mt-2 text-sm text-foreground">
-                    Hyderabad, India
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <Github
-                  size={19}
-                  strokeWidth={1.5}
-                  className="mt-0.5 shrink-0 text-accent"
-                />
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">
-                    Around the web
-                  </p>
-                  <div className="mt-2 flex items-center gap-4">
-                    {socialLinks.map((social) => (
-                      <a
-                        key={social.label}
-                        href={social.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-foreground transition-colors hover:text-accent"
-                      >
-                        {social.label}
-                        <ArrowUpRight size={11} className="ml-1 inline-block" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
+              ),
+            },
+          ]}
+          scrollTo="contact-form"
+        />
 
         {/* CONTACT CONTENT */}
-        <section className="relative border-y border-border bg-surface/30">
+        <section id="contact-form" className="relative border-y border-border bg-surface/30">
           <div className="mx-auto w-[92%] max-w-[1680px] py-20 sm:py-24 lg:py-28">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(280px,0.7fr)_minmax(0,1.3fr)] lg:gap-8 xl:gap-16">
               {/* CONTACT DETAILS */}

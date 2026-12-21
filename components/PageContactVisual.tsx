@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactSky, SignalRings } from "@/components/ContactBackdrop";
 import { motion, useReducedMotion } from "framer-motion";
 
 interface PageContactVisualProps {
@@ -42,7 +43,7 @@ export default function PageContactVisual({
       viewBox="0 0 720 720"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`overflow-visible ${className}`}
       role="img"
       aria-label="A distant glowing sun receiving a warm beam of light from a beacon."
     >
@@ -191,30 +192,7 @@ export default function PageContactVisual({
         opacity=".5"
       />
 
-      {/* 2. DISTANT ORBITAL CURVES */}
-
-      <path
-        d="M45 405 C175 275 355 155 610 115"
-        stroke="#B57E4E"
-        strokeWidth=".65"
-        strokeDasharray="2 12"
-        opacity=".075"
-      />
-
-      <path
-        d="M75 625 C240 510 445 385 675 330"
-        stroke="#B57E4E"
-        strokeWidth=".65"
-        opacity=".055"
-      />
-
-      <path
-        d="M185 670 C330 580 495 500 650 470"
-        stroke="#B57E4E"
-        strokeWidth=".55"
-        strokeDasharray="1 13"
-        opacity=".045"
-      />
+      <ContactSky animate={!shouldReduceMotion} />
 
       {/* 3. BACKGROUND STARS */}
 
@@ -422,6 +400,8 @@ export default function PageContactVisual({
       <circle cx="245" cy="190" r="1" fill="#D6AD86" opacity=".2" />
       <circle cx="390" cy="105" r=".8" fill="#D6AD86" opacity=".18" />
       <circle cx="570" cy="345" r=".9" fill="#D6AD86" opacity=".2" />
+
+      <SignalRings animate={!shouldReduceMotion} />
 
       {/* 4. MAIN DIRECTIONAL BEAM */}
       <path
