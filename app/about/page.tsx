@@ -178,7 +178,7 @@ export default function AboutPage() {
             <div className="relative">
               {/* ABOUT SOLAR VISUAL */}
               <div className="pointer-events-none absolute -right-[8%] top-1/2 z-0 hidden w-[48%] max-w-[680px] -translate-y-1/2 lg:block">
-                <PageSolarVisual shouldReduceMotion={shouldReduceMotion} />
+                <PageSolarVisual shouldReduceMotion={shouldReduceMotion ?? false} />
               </div>
 
               {/* INTRO HEADING */}

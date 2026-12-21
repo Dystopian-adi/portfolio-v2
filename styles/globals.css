@@ -150,3 +150,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* First-paint cover for the preloader (class is set in app/layout.tsx) */
+html.preload body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #07080b;
+}

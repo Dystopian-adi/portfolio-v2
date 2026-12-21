@@ -59,7 +59,7 @@ const projects = [
   },
   {
     index: "02",
-    category: "Personal · In progress",
+    category: "Personal · Completed",
     title: "Personal Finance OS",
     description:
       "A personal finance application for tracking transactions, budgets, recurring bills, savings goals, and projected balances.",

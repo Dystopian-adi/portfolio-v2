@@ -13,7 +13,6 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { toast, ToastContainer } from "react-toastify";
-// @ts-expect-error React Toastify provides this stylesheet at runtime without TypeScript declarations.
 import "react-toastify/dist/ReactToastify.css";
 
 import Layout from "@/components/layout";

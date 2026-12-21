@@ -104,6 +104,11 @@ export default function Preloader() {
     };
   }, [prefersReducedMotion]);
 
+  // The overlay is in the DOM now, so the first-paint cover can go.
+  useEffect(() => {
+    if (visible) document.documentElement.classList.remove("preload");
+  }, [visible]);
+
   useEffect(() => {
     if (!ready) return;
 
