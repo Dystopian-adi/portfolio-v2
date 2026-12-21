@@ -109,7 +109,7 @@ const projects: Project[] = [
       "Docker",
     ],
     featured: true,
-    status: "Personal project · In progress",
+    status: "Personal project · Completed",
   },
 
   // BACKEND AND PLATFORM PROJECTS
@@ -150,16 +150,6 @@ const projects: Project[] = [
       "Composer",
     ],
     status: "Personal project · In progress",
-  },
-  {
-    title: "Finance Tracker Backend",
-    description:
-      "A finance-tracking backend project built with Node.js and Prisma ORM.",
-    contribution:
-      "The project and its use of Prisma migrations are established. Framework, database, API functionality and implementation details still need further documentation.",
-    category: "Backend",
-    technologies: ["Node.js", "Prisma"],
-    status: "Personal project · Details to be verified",
   },
   {
     title: "Laravel Invoicing & Payments",

@@ -4,6 +4,17 @@ import "../styles/globals.css";
 import { site } from "@/lib/site";
 import Preloader from "@/components/Preloader";
 
+// Runs before first paint, using the same conditions as <Preloader />.
+// The timeout removes the cover if the app never hydrates.
+const preloadScript = `try {
+  if (!sessionStorage.getItem("stellar-initialized") &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var root = document.documentElement;
+    root.classList.add("preload");
+    setTimeout(function () { root.classList.remove("preload"); }, 5000);
+  }
+} catch (e) {}`;
+
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
@@ -27,7 +38,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: preloadScript }} />
+      </head>
       <body>
         <Preloader />
         {children}
