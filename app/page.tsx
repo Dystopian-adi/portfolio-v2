@@ -1,5 +1,6 @@
 "use client";
 
+import { visibleLoop } from "@/lib/visible-loop";
 import { motion, useReducedMotion } from "framer-motion";
 import SolarVisual from "@/components/SolarVisual";
 import Link from "next/link";
@@ -104,7 +105,6 @@ function MobileSolarVisual({
 
     let width = 0;
     let height = 0;
-    let animationFrame = 0;
     let time = 0;
 
     const particles: {
@@ -140,8 +140,6 @@ function MobileSolarVisual({
 
     resize();
 
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
 
     // Solar surface particles
     for (let i = 0; i < 1100; i++) {
@@ -293,16 +291,20 @@ function MobileSolarVisual({
 
         ctx.fill();
       }
-
-      if (!shouldReduceMotion) {
-        animationFrame = requestAnimationFrame(draw);
-      }
     };
 
+    // Resizing clears the canvas, so redraw the still frame.
+    const observer = new ResizeObserver(() => {
+      resize();
+      if (shouldReduceMotion) draw();
+    });
+    observer.observe(canvas);
+
     draw();
+    const stopLoop = shouldReduceMotion ? undefined : visibleLoop(canvas, draw);
 
     return () => {
-      cancelAnimationFrame(animationFrame);
+      stopLoop?.();
       observer.disconnect();
     };
   }, [shouldReduceMotion]);

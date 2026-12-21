@@ -1,5 +1,6 @@
 "use client";
 
+import { visibleLoop } from "@/lib/visible-loop";
 import { useEffect, useRef } from "react";
 
 // Fixed seed and shared clock: every instance draws the same frame,
@@ -32,7 +33,6 @@ export default function SolarVisual({
     let width = 0;
     let height = 0;
     let time = 0;
-    let animationFrame = 0;
     let reveal = 0;
 
     const mouse = {
@@ -616,14 +616,6 @@ export default function SolarVisual({
     };;;
 
     // Single animation loop
-    const animate = () => {
-      draw();
-
-      if (!shouldReduceMotion) {
-        animationFrame = requestAnimationFrame(animate);
-      }
-    };
-
     resize();
 
     const observer = new ResizeObserver(() => {
@@ -636,10 +628,12 @@ export default function SolarVisual({
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerleave", handlePointerLeave);
 
-    animate();
+    // Paint once now, then animate only while visible.
+    draw();
+    const stopLoop = shouldReduceMotion ? undefined : visibleLoop(canvas, draw);
 
     return () => {
-      cancelAnimationFrame(animationFrame);
+      stopLoop?.();
       observer.disconnect();
 
       window.removeEventListener("pointermove", handlePointerMove);

@@ -1,5 +1,6 @@
 "use client";
 
+import { visibleLoop } from "@/lib/visible-loop";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
@@ -43,7 +44,6 @@ function FooterSolarVisual({
 
     if (!canvas || !ctx) return;
 
-    let animationFrame = 0;
     let width = 0;
     let height = 0;
     let particles: {
@@ -165,22 +165,18 @@ function FooterSolarVisual({
 
     resize();
 
-    const observer = new ResizeObserver(resize);
+    // Resizing clears the canvas, so redraw the still frame.
+    const observer = new ResizeObserver(() => {
+      resize();
+      if (shouldReduceMotion) draw(0);
+    });
     observer.observe(canvas);
 
-    if (shouldReduceMotion) {
-      draw(0);
-    } else {
-      const animate = (time: number) => {
-        draw(time);
-        animationFrame = requestAnimationFrame(animate);
-      };
-
-      animationFrame = requestAnimationFrame(animate);
-    }
+    if (shouldReduceMotion) draw(0);
+    const stopLoop = shouldReduceMotion ? undefined : visibleLoop(canvas, draw);
 
     return () => {
-      cancelAnimationFrame(animationFrame);
+      stopLoop?.();
       observer.disconnect();
     };
   }, [shouldReduceMotion]);
