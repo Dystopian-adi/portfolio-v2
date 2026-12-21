@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
+import StarField from "@/components/StarField";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -166,22 +167,16 @@ export default function AboutPage() {
     <Layout>
       <main className="min-h-screen overflow-hidden bg-background">
         {/* INTRODUCTION */}
-        <section className="relative isolate overflow-hidden border-b border-border">
-          {/* SUBTLE AMBIENCE */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-40 top-0 -z-10 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(181,126,78,0.08)_0%,rgba(181,126,78,0.025)_42%,transparent_70%)] blur-2xl"
-          />
+      <section className="relative isolate flex min-h-[calc(100svh-76px)] items-center overflow-hidden border-b border-border">
+        <StarField />
 
-          <div className="mx-auto w-[92%] max-w-[1680px] py-24 sm:py-28 lg:py-32">
-            {/* INTRO HEADING + SOLAR VISUAL */}
-            <div className="relative">
-              {/* ABOUT SOLAR VISUAL */}
-              <div className="pointer-events-none absolute -right-[8%] top-1/2 z-0 hidden w-[48%] max-w-[680px] -translate-y-1/2 lg:block">
-                <PageSolarVisual shouldReduceMotion={shouldReduceMotion ?? false} />
-              </div>
+        {/* ABOUT SOLAR VISUAL */}
+        <div className="pointer-events-none absolute right-0 top-1/2 z-0 hidden w-[52%] max-w-[760px] -translate-y-1/2 lg:block">
+          <PageSolarVisual shouldReduceMotion={shouldReduceMotion ?? false} />
+        </div>
 
-              {/* INTRO HEADING */}
+        <div className="mx-auto w-[92%] max-w-[1680px] py-20">
+          {/* INTRO HEADING */}
               <motion.div
                 initial="hidden"
                 animate="visible"
@@ -197,7 +192,7 @@ export default function AboutPage() {
               >
                 <motion.h1
                   variants={reveal}
-                  className="max-w-[1200px] text-[clamp(3.5rem,8.5vw,8.5rem)] font-medium leading-[0.94] tracking-[-0.08em] text-foreground"
+                  className="max-w-[1200px] text-[clamp(3.5rem,7.2vw,7.5rem)] font-medium leading-[0.94] tracking-[-0.08em] text-foreground"
                 >
                   Building software
                   <br />
@@ -218,25 +213,27 @@ export default function AboutPage() {
                   </p>
                 </motion.div>
               </motion.div>
-            </div>
+        </div>
 
-            {/* PROFILE TRANSITION */}
-            <div className="mt-20 flex items-center gap-5 sm:mt-24">
-              <span className="h-px w-12 bg-accent" />
+        {/* Scroll indicator */}
+        <a
+          href="#about-me"
+          className="absolute bottom-7 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap text-[10px] uppercase tracking-[0.22em] text-subtle transition-colors hover:text-accent"
+        >
+          Scroll to explore
+          <ArrowDown size={13} />
+        </a>
+      </section>
 
-              <span className="font-mono text-xs font-medium tracking-[0.16em] text-foreground">
-                A little about me
-              </span>
-
-              <span className="h-px w-12 bg-accent" />
-            </div>
-
-            {/* PROFILE */}
-            <div className="mt-12 grid items-center gap-12 md:mt-14 md:grid-cols-[0.85fr_1.15fr] lg:gap-28">
+      {/* PROFILE */}
+      <section id="about-me" className="scroll-mt-20">
+        <div className="mx-auto w-[92%] max-w-[1680px] py-24 sm:py-28 lg:py-32">
+            <div className="grid items-center gap-12 md:grid-cols-[0.85fr_1.15fr] lg:gap-28">
               {/* PORTRAIT */}
               <motion.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
+                whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
                 transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
                 className="relative mx-auto w-full max-w-[440px] md:mx-0"
               >
@@ -287,7 +284,8 @@ export default function AboutPage() {
               {/* ABOUT TEXT */}
               <motion.div
                 initial="hidden"
-                animate="visible"
+                whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
                 variants={{
                   hidden: {},
                   visible: {
