@@ -265,7 +265,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   className={`group relative py-2 text-[13px] transition-colors duration-300 ${
                     isActive
                       ? "text-accent"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-muted hover:text-foreground"
                   }`}
                 >
                   {item.label}
@@ -382,7 +382,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <p className="text-sm font-medium tracking-wide text-foreground transition-colors group-hover:text-accent">
                   Aditya Bhatt
                 </p>
-                <p className="mt-1 text-[11px] tracking-wide text-muted-foreground">
+                <p className="mt-1 text-[11px] tracking-wide text-muted">
                   Backend / Full-stack developer
                 </p>
               </div>
@@ -396,7 +396,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   className={`text-xs transition-colors duration-300 ${
                     pathname === item.href
                       ? "text-accent"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-muted hover:text-foreground"
                   }`}
                 >
                   {item.label}
@@ -407,11 +407,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           {/* BOTTOM ROW */}
           <div className="mt-8 flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:items-center sm:text-left">
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[11px] text-muted">
               © {new Date().getFullYear()} Aditya Bhatt. All rights reserved.
             </p>
 
-            <p className="text-[11px] tracking-wide text-muted-foreground">
+            <p className="text-[11px] tracking-wide text-muted">
               PHP <span className="px-1 text-accent/50">·</span>
               Laravel <span className="px-1 text-accent/50">·</span>
               React <span className="px-1 text-accent/50">·</span>
