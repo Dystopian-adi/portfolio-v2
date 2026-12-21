@@ -54,7 +54,7 @@ export default function PageHero({
             {title}
           </h1>
           {/* Three lines tall, so a longer description doesn't push the heading up */}
-          <div className={`mt-10 max-w-2xl sm:mt-12 ${children ? "" : "sm:h-[108px]"}`}>
+          <div className={`mt-10 max-w-2xl sm:mt-12 ${children ? "lg:h-[108px]" : "sm:h-[108px]"}`}>
             <p className="text-base leading-8 text-muted sm:text-lg sm:leading-9">
               {description}
             </p>

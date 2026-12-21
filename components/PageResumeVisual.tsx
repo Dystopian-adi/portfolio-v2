@@ -1,5 +1,6 @@
 "use client";
 
+import { visibleLoop } from "@/lib/visible-loop";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { useEffect, useRef, useState } from "react";
@@ -137,11 +138,9 @@ export default function PageResumeVisual({
     const asteroidPositions = [
       { x: 550, y: 275 },
       { x: 410, y: 305 },
-      { x: 165, y: 515 },
-      { x: 500, y: 580 },
+      { x: 30, y: 600 },
+      { x: 200, y: 655 },
     ];
-
-    let frame = 0;
     let startTime: number | null = null;
     let previousProgress = 0;
 
@@ -297,34 +296,22 @@ export default function PageResumeVisual({
         })),
       );
 
-      frame = requestAnimationFrame(animate);
+      
     };
 
-    frame = requestAnimationFrame(animate);
+    const stopLoop = visibleLoop(path.ownerSVGElement!, animate);
 
-    return () => cancelAnimationFrame(frame);
+    return stopLoop;
   }, [reduceMotion]);
 
-  // HYPERDRIVE — activates near the end of the flight route
-  const hyperdriveDistance = Math.hypot(flight.x - -85, flight.y - 35);
+  // Full size for the first 40% of the route, then shrinks into the distance
+  const shipScale = reduceMotion
+    ? 1
+    : 1 - Math.max(0, (flight.progress - 0.4) / 0.6);
+  const shipOpacity = Math.min(1, shipScale * 6);
+  // Slow, bounded bob for the two asteroid buttons
+  const bob = flight.progress * Math.PI * 6;
 
-  const hyperdriveProgress = reduceMotion
-    ? 0
-    : Math.max(0, Math.min(1, (120 - hyperdriveDistance) / 120));
-
-  // Smooth acceleration during the final approach
-  const surgeRaw = Math.max(0, Math.min(1, (hyperdriveProgress - 0.35) / 0.65));
-
-  const hyperdriveSurge = surgeRaw * surgeRaw * (3 - 2 * surgeRaw);
-
-  const hyperdriveIntensity = hyperdriveSurge * hyperdriveSurge;
-
-  // A brief flash just before the ship vanishes
-  const hyperdriveFlash = reduceMotion
-    ? 0
-    : Math.max(0, 1 - Math.abs(hyperdriveProgress - 0.94) / 0.06);
-
-  const hyperdriveOpacity = hyperdriveProgress;
 
   return (
     <svg
@@ -332,8 +319,7 @@ export default function PageResumeVisual({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      role="img"
-      preserveAspectRatio="xMaxYMid meet"
+            preserveAspectRatio="xMaxYMid meet"
       aria-label="An exploration spacecraft travelling through an asteroid field"
     >
       <defs>
@@ -572,9 +558,9 @@ export default function PageResumeVisual({
           <circle
             cx={reduceMotion ? 610 : flight.x}
             cy={reduceMotion ? 560 : flight.y}
-            r={42 + hyperdriveIntensity * 24}
+            r={42 * shipScale}
             fill="#B57E4E"
-            opacity={0.18 + hyperdriveIntensity * 0.12}
+            opacity={0.18 * shipScale}
             filter="url(#resume-soft-glow)"
           />
 
@@ -582,9 +568,9 @@ export default function PageResumeVisual({
           <circle
             cx={reduceMotion ? 610 : flight.x}
             cy={reduceMotion ? 560 : flight.y}
-            r={18 + hyperdriveIntensity * 12}
+            r={18 * shipScale}
             fill="#F0D2B2"
-            opacity={0.12 + hyperdriveIntensity * 0.16}
+            opacity={0.12 * shipScale}
             filter="url(#resume-soft-glow)"
           />
 
@@ -685,8 +671,16 @@ export default function PageResumeVisual({
       {/* ASTEROID OBSTACLES — SHIP-REACTIVE FIELD */}
       <g>
         {/* UPPER-RIGHT — SMALL FIRST THREAT */}
-        <g
-          transform={`translate(${550 + asteroidDrift[0].x} ${275 + asteroidDrift[0].y}) rotate(${asteroidDrift[0].rotation}) scale(0.65)`}
+        <a
+          href="/pdf/aditya_resume.pdf"
+          download
+          aria-label="Download PDF"
+          className="group cursor-pointer"
+          style={{ pointerEvents: "auto" }}
+        >
+          <g transform={`translate(${585 + Math.sin(bob) * 10} ${200 + Math.cos(bob) * 8})`}>
+            <g
+          transform="rotate(0) scale(0.9)"
         >
           <defs>
             <clipPath id="resume-small-asteroid-clip">
@@ -903,10 +897,24 @@ export default function PageResumeVisual({
             strokeOpacity=".85"
           />
         </g>
+            <rect x="-78" y="-19" width="156" height="38" rx="19" className="fill-background stroke-accent transition group-hover:fill-surface group-focus-visible:stroke-2" />
+            <text y="5" textAnchor="middle" className="fill-foreground font-mono text-[14px] group-hover:fill-accent">
+              Download PDF
+            </text>
+          </g>
+        </a>
 
         {/* CENTRE — MAIN THREAT */}
-        <g
-          transform={`translate(${410 + asteroidDrift[1].x} ${305 + asteroidDrift[1].y}) rotate(${18 + asteroidDrift[1].rotation}) scale(1.5)`}
+        <a
+          href="/pdf/aditya_resume.pdf"
+          target="_blank" rel="noopener noreferrer"
+          aria-label="Open resume"
+          className="group cursor-pointer"
+          style={{ pointerEvents: "auto" }}
+        >
+          <g transform={`translate(${510 + Math.cos(bob) * 9} ${345 + Math.sin(bob) * 11})`}>
+            <g
+          transform="rotate(18) scale(0.95)"
         >
           <defs>
             <clipPath id="resume-main-asteroid-clip">
@@ -1125,10 +1133,16 @@ export default function PageResumeVisual({
             strokeOpacity=".8"
           />
         </g>
+            <rect x="-78" y="-19" width="156" height="38" rx="19" className="fill-background stroke-accent transition group-hover:fill-surface group-focus-visible:stroke-2" />
+            <text y="5" textAnchor="middle" className="fill-foreground font-mono text-[14px] group-hover:fill-accent">
+              Open resume ↗
+            </text>
+          </g>
+        </a>
 
         {/* LOWER-LEFT — FOREGROUND */}
         <g
-          transform={`translate(${165 + asteroidDrift[2].x} ${515 + asteroidDrift[2].y}) rotate(${12 + asteroidDrift[2].rotation})`}
+          transform={`translate(${30 + asteroidDrift[2].x} ${600 + asteroidDrift[2].y}) rotate(${12 + asteroidDrift[2].rotation})`}
         >
           <defs>
             <clipPath id="resume-foreground-asteroid-clip">
@@ -1439,7 +1453,7 @@ export default function PageResumeVisual({
 
         {/* LOWER-RIGHT — INCOMING ROCK */}
         <g
-          transform={`translate(${500 + asteroidDrift[3].x} ${580 + asteroidDrift[3].y}) rotate(${-20 + asteroidDrift[3].rotation})`}
+          transform={`translate(${200 + asteroidDrift[3].x} ${655 + asteroidDrift[3].y}) rotate(${-20 + asteroidDrift[3].rotation})`}
         >
           <defs>
             <clipPath id="resume-lower-right-asteroid-clip">
@@ -2698,7 +2712,7 @@ export default function PageResumeVisual({
         transform={
           reduceMotion
             ? "translate(610 560)"
-            : `translate(${flight.x} ${flight.y}) rotate(${flight.angle})`
+            : `translate(${flight.x} ${flight.y}) rotate(${flight.angle}) scale(${shipScale})`
         }
       >
         <g
@@ -2707,121 +2721,10 @@ export default function PageResumeVisual({
               ? "rotate(-40) scale(0.85 0.88)"
               : "rotate(104) scale(0.85 0.88)"
           }
-          opacity={1 - hyperdriveProgress * 0.97}
+          opacity={shipOpacity}
         >
           {/* HYPERDRIVE — ENGINE SURGE AND WARP STREAKS */}
-          <g opacity={hyperdriveOpacity} pointerEvents="none">
-            {/* Expanding engine energy */}
-            <ellipse
-              cx="0"
-              cy="91"
-              rx={20 + hyperdriveIntensity * 38}
-              ry={35 + hyperdriveIntensity * 58}
-              fill="#D6AD86"
-              opacity={0.12 + hyperdriveIntensity * 0.3}
-              filter="url(#resume-engine-blur)"
-            />
-
-            {/* Bright central exhaust beam */}
-            <path
-              d="M0 78 L0 285"
-              stroke="#FFF0D8"
-              strokeWidth={1.5 + hyperdriveIntensity * 5}
-              strokeLinecap="round"
-              opacity={0.2 + hyperdriveIntensity * 0.8}
-            />
-
-            {/* Main warp trails */}
-            <g fill="none" stroke="#F0D2B2" strokeLinecap="round">
-              <path
-                d="M-20 88 L-35 225"
-                strokeWidth={1.5 + hyperdriveIntensity * 1.5}
-                opacity={0.2 + hyperdriveIntensity * 0.75}
-              />
-              <path
-                d="M20 88 L35 225"
-                strokeWidth={1.5 + hyperdriveIntensity * 1.5}
-                opacity={0.2 + hyperdriveIntensity * 0.75}
-              />
-              <path
-                d="M-36 80 L-70 205"
-                strokeWidth="1.2"
-                opacity={hyperdriveIntensity * 0.8}
-              />
-              <path
-                d="M36 80 L70 205"
-                strokeWidth="1.2"
-                opacity={hyperdriveIntensity * 0.8}
-              />
-              <path
-                d="M-9 100 L-18 285"
-                strokeWidth="1"
-                opacity={hyperdriveIntensity * 0.8}
-              />
-              <path
-                d="M9 100 L18 285"
-                strokeWidth="1"
-                opacity={hyperdriveIntensity * 0.8}
-              />
-            </g>
-
-            {/* Fine copper energy trails */}
-            <g
-              fill="none"
-              stroke="#B57E4E"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-              opacity={hyperdriveIntensity * 0.75}
-            >
-              <path d="M-47 94 L-82 235" />
-              <path d="M47 94 L82 235" />
-              <path d="M-26 113 L-48 280" />
-              <path d="M26 113 L48 280" />
-              <path d="M-5 120 L-10 300" />
-              <path d="M5 120 L10 300" />
-            </g>
-
-            {/* Energy particles */}
-            <g fill="#FFF0D8">
-              <circle
-                cx="-25"
-                cy="120"
-                r="1.5"
-                opacity={hyperdriveIntensity * 0.9}
-              />
-              <circle
-                cx="25"
-                cy="145"
-                r="1.5"
-                opacity={hyperdriveIntensity * 0.9}
-              />
-              <circle
-                cx="-43"
-                cy="170"
-                r="1.2"
-                opacity={hyperdriveIntensity * 0.8}
-              />
-              <circle
-                cx="43"
-                cy="190"
-                r="1.2"
-                opacity={hyperdriveIntensity * 0.8}
-              />
-              <circle cx="0" cy="210" r="2" opacity={hyperdriveIntensity} />
-              <circle
-                cx="-12"
-                cy="255"
-                r="1.4"
-                opacity={hyperdriveIntensity * 0.8}
-              />
-              <circle
-                cx="15"
-                cy="275"
-                r="1.4"
-                opacity={hyperdriveIntensity * 0.8}
-              />
-            </g>
-          </g>
+          
 
           {/* ENGINE ATMOSPHERE */}
           <motion.ellipse
@@ -3374,39 +3277,7 @@ export default function PageResumeVisual({
           <circle cx="15" cy="20" r="1.4" fill="#F0D2B2" />
 
           {/* HYPERDRIVE — FINAL FLASH */}
-          <g opacity={hyperdriveFlash} pointerEvents="none">
-            {/* Wide atmospheric burst */}
-            <circle
-              cx="0"
-              cy="0"
-              r={35 + hyperdriveFlash * 55}
-              fill="#FFF0D8"
-              opacity="0.28"
-              filter="url(#resume-engine-blur)"
-            />
-
-            {/* Intense white core */}
-            <circle
-              cx="0"
-              cy="0"
-              r={12 + hyperdriveFlash * 18}
-              fill="#FFF0D8"
-              opacity="0.85"
-            />
-
-            {/* Sharp radial flare */}
-            <g
-              stroke="#FFF0D8"
-              strokeLinecap="round"
-              fill="none"
-              opacity={hyperdriveFlash * 0.9}
-            >
-              <path d="M-65 0 H65" strokeWidth="2" />
-              <path d="M0 -65 V65" strokeWidth="2" />
-              <path d="M-38 -38 L38 38" strokeWidth="1.5" />
-              <path d="M38 -38 L-38 38" strokeWidth="1.5" />
-            </g>
-          </g>
+          
         </g>
       </g>
     </svg>

@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import PageHero from "@/components/PageHero";
 import {
   ArrowDownToLine,
   ArrowUpRight,
@@ -40,117 +41,44 @@ export default function ResumePage() {
     <Layout>
       <main className="min-h-screen overflow-hidden bg-background">
         {/* PAGE INTRO */}
-        <section className="relative isolate flex min-h-[calc(100svh-80px)] flex-col overflow-hidden border-b border-border">
-          {/* SUBTLE AMBIENCE */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-40 top-0 -z-10 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(181,126,78,0.08)_0%,rgba(181,126,78,0.025)_42%,transparent_70%)] blur-2xl"
-          />
-
-          {/* RESUME VISUAL */}
-          <div className="pointer-events-none absolute -right-[7%] top-[45%] z-0 hidden h-[760px] w-[65%] max-w-[900px] -translate-y-1/2 lg:block">
+        <PageHero
+          eyebrow="Professional profile"
+          title={
+            <>
+              The experience
+              <br />
+              <span className="font-display font-normal italic text-accent">
+                behind the work.
+              </span>
+            </>
+          }
+          description="A closer look at my professional experience, technical background and the applications I've worked on. Download my resume or browse it below."
+          visual={
             <PageResumeVisual
               shouldReduceMotion={shouldReduceMotion === true}
-              className="absolute right-0 top-0 h-[760px] w-auto max-w-none"
+              className="h-auto w-full"
             />
+          }
+          highlights={highlights.map(({ icon, label, value }) => ({
+            icon,
+            title: label,
+            text: value,
+          }))}
+          scrollTo="resume-viewer"
+        >
+          {/* On large screens the asteroids are the buttons */}
+          <div className="mt-8 flex flex-wrap gap-3 lg:hidden">
+            <a href={resumePath} download className="rounded-full border border-accent px-6 py-3 text-sm text-foreground">
+              Download PDF
+            </a>
+            <a href={resumePath} target="_blank" rel="noopener noreferrer" className="rounded-full border border-border px-6 py-3 text-sm text-muted">
+              Open separately
+            </a>
           </div>
-
-          <div className="relative z-10 mx-auto flex w-[92%] max-w-[1680px] flex-1 flex-col justify-between py-20 sm:py-24 lg:py-28">
-            {/* INTRODUCTION */}
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: "easeOut" }}
-              className="my-auto"
-            >
-              <p className="mb-8 font-mono text-xs font-medium tracking-[0.18em] text-accent">
-                Professional profile
-              </p>
-
-              <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
-                <div className="max-w-5xl">
-                  <h1 className="text-[clamp(3.75rem,8vw,8rem)] font-medium leading-[0.94] tracking-[-0.08em] text-foreground">
-                    The experience
-                    <br />
-                    <span className="font-display font-normal italic text-accent">
-                      behind the work.
-                    </span>
-                  </h1>
-
-                  <p className="mt-10 max-w-2xl text-base leading-8 text-muted sm:mt-12 sm:text-lg sm:leading-9">
-                    A closer look at my professional experience, technical
-                    background and the applications I&apos;ve worked on.
-                    Download my resume or browse it below.
-                  </p>
-
-                  {/* ACTIONS */}
-                  <div className="mt-8 flex flex-wrap justify-start gap-3 sm:mt-10 lg:justify-start">
-                    {/* PRIMARY */}
-                    <a
-                      href={resumePath}
-                      download
-                      className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-accent bg-accent px-7 text-[13px] font-medium tracking-wide text-background shadow-[0_0_20px_rgba(181,126,78,0.08)] transition-all duration-500 hover:border-accent-light hover:bg-accent-light hover:shadow-[0_0_28px_rgba(181,126,78,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                      <ArrowDownToLine
-                        size={16}
-                        className="transition-transform duration-300 group-hover:translate-y-0.5"
-                      />
-                      Download PDF
-                    </a>
-
-                    {/* SECONDARY */}
-                    <a
-                      href={resumePath}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-border bg-transparent px-7 text-[13px] font-medium tracking-wide text-foreground transition-all duration-500 hover:border-accent/60 hover:bg-accent/[0.05] hover:shadow-[0_0_22px_rgba(181,126,78,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                      Open separately
-                      <ArrowUpRight
-                        size={16}
-                        className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* HIGHLIGHTS */}
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.2 }}
-              className="mt-20 grid grid-cols-1 gap-8 border-y border-border py-8 sm:grid-cols-3 sm:gap-8 sm:py-9 lg:mt-24"
-            >
-              {highlights.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <div key={item.label} className="flex items-start gap-4">
-                    <Icon
-                      size={19}
-                      strokeWidth={1.5}
-                      className="mt-0.5 shrink-0 text-accent"
-                    />
-
-                    <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">
-                        {item.label}
-                      </p>
-                      <p className="mt-2 text-base text-foreground sm:text-lg">
-                        {item.value}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </motion.div>
-          </div>
-        </section>
+        </PageHero>
 
         {/* DOCUMENT VIEWER */}
-        <section className="border-b border-border">
+        <section id="resume-viewer" className="border-b border-border">
           <div className="mx-auto w-[92%] max-w-[1680px] py-20 sm:py-24 lg:py-28">
             {/* SECTION INTRO */}
             <div className="mb-14 flex flex-col justify-between gap-8 lg:mb-16 lg:flex-row lg:items-end">
