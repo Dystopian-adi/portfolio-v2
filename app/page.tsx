@@ -195,7 +195,7 @@ function SolarVisual({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
       const size = Math.min(height, 560);
       const cx = width * 0.76;
       const cy = height / 2;
-      const radius = size * 0.205;
+      const radius = size * 0.29;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -274,12 +274,209 @@ function SolarVisual({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
       reveal += (targetReveal - reveal) * 0.075;
 
       // --------------------------------
-      // 4. Solar corona
+      // 4. Solar plasma & smoke corona
       // --------------------------------
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.globalCompositeOperation = "screen";
+
+      // Stable pseudo-random values
+      const random = (n: number) => {
+        const value = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+        return value - Math.floor(value);
+      };
+
+      // Draw a soft, volumetric-looking gas cloud
+      const drawCloud = (
+        x: number,
+        y: number,
+        rx: number,
+        ry: number,
+        opacity: number,
+        phase: number,
+        warmth = 0,
+      ) => {
+        const breathe = 1 + Math.sin(time * 0.32 + phase) * 0.055;
+
+        const driftX = Math.sin(time * 0.19 + phase) * radius * 0.012;
+
+        const driftY = Math.cos(time * 0.23 + phase * 1.4) * radius * 0.014;
+
+        const w = rx * breathe;
+        const h = ry * breathe;
+
+        ctx.save();
+        ctx.translate(x + driftX, y + driftY);
+        ctx.rotate(Math.sin(time * 0.12 + phase) * 0.08);
+
+        const gradient = ctx.createRadialGradient(
+          0,
+          0,
+          0,
+          0,
+          0,
+          Math.max(w, h),
+        );
+
+        const flicker = 0.85 + Math.sin(time * 0.55 + phase) * 0.15;
+
+        gradient.addColorStop(
+          0,
+          `rgba(230, 169, ${warmth ? 112 : 130}, ${opacity * flicker})`,
+        );
+
+        gradient.addColorStop(
+          0.28,
+          `rgba(197, 132, 83, ${opacity * 0.65 * flicker})`,
+        );
+
+        gradient.addColorStop(0.62, `rgba(153, 91, 57, ${opacity * 0.22})`);
+
+        gradient.addColorStop(1, "rgba(120, 70, 45, 0)");
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, w, h, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      };
+
+      // 1. Inner plasma glow
+      // A soft energetic atmosphere hugging the sun
+      const innerGlow = ctx.createRadialGradient(
+        0,
+        0,
+        radius * 0.94,
+        0,
+        0,
+        radius * 1.48,
+      );
+
+      innerGlow.addColorStop(0, "rgba(215, 155, 95, 0.13)");
+      innerGlow.addColorStop(0.35, "rgba(190, 120, 72, 0.075)");
+      innerGlow.addColorStop(0.72, "rgba(155, 90, 55, 0.025)");
+      innerGlow.addColorStop(1, "rgba(130, 70, 40, 0)");
+
+      ctx.fillStyle = innerGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Surface plasma pockets
+      // Uneven patches of glowing gas around the sphere
+      for (let i = 0; i < 42; i++) {
+        const angle = random(i + 10) * Math.PI * 2;
+        const distance = radius * (1.04 + random(i + 20) * 0.2);
+
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance;
+
+        const rx = radius * (0.08 + random(i + 30) * 0.15);
+        const ry = radius * (0.07 + random(i + 40) * 0.13);
+
+        const opacity = 0.045 + random(i + 50) * 0.085;
+
+        drawCloud(
+          x,
+          y,
+          rx,
+          ry,
+          opacity,
+          random(i + 60) * Math.PI * 2,
+          i % 4 === 0 ? 1 : 0,
+        );
+      }
+
+      // 3. Outer atmospheric smoke
+      // Larger, softer clouds extending into the darkness
+      for (let i = 0; i < 32; i++) {
+        const angle = random(i + 100) * Math.PI * 2;
+        const distance = radius * (1.12 + random(i + 110) * 0.48);
+
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance;
+
+        const rx = radius * (0.12 + random(i + 120) * 0.24);
+        const ry = radius * (0.1 + random(i + 130) * 0.22);
+
+        const opacity = 0.025 + random(i + 140) * 0.055;
+
+        drawCloud(x, y, rx, ry, opacity, random(i + 150) * Math.PI * 2);
+      }
+
+      // 4. Prominent plasma bursts
+      // Six localized regions of brighter, expanding energy
+      const burstAngles = [0.35, 1.48, 2.35, 3.42, 4.65, 5.55];
+
+      for (let i = 0; i < burstAngles.length; i++) {
+        const angle = burstAngles[i];
+        const phase = i * 2.3;
+
+        const distance = radius * (1.18 + random(i + 200) * 0.2);
+
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance;
+
+        // Broad soft glow
+        drawCloud(x, y, radius * 0.28, radius * 0.18, 0.1, phase, 1);
+
+        // Smaller, brighter gas pockets
+        drawCloud(
+          x + Math.cos(angle + 0.5) * radius * 0.09,
+          y + Math.sin(angle + 0.5) * radius * 0.09,
+          radius * 0.13,
+          radius * 0.1,
+          0.13,
+          phase + 1.2,
+          1,
+        );
+
+        // Diffuse smoke around each burst
+        drawCloud(
+          x + Math.cos(angle - 0.4) * radius * 0.15,
+          y + Math.sin(angle - 0.4) * radius * 0.15,
+          radius * 0.32,
+          radius * 0.24,
+          0.045,
+          phase + 2,
+        );
+      }
+
+      // 5. Final diffuse atmospheric haze
+      const outerHaze = ctx.createRadialGradient(
+        0,
+        0,
+        radius * 1.1,
+        0,
+        0,
+        radius * 1.9,
+      );
+
+      outerHaze.addColorStop(0, "rgba(180, 112, 68, 0.035)");
+      outerHaze.addColorStop(0.55, "rgba(155, 91, 56, 0.018)");
+      outerHaze.addColorStop(1, "rgba(130, 70, 40, 0)");
+
+      ctx.fillStyle = outerHaze;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // --------------------------------
+      // 5. Solar corona
+      // --------------------------------
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.globalCompositeOperation = "screen";
+
+      const smoothstep = (a: number, b: number, value: number) => {
+        const t = Math.max(0, Math.min(1, (value - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+      };
 
       for (let i = 0; i < 240; i++) {
         const angle = (i / 240) * Math.PI * 2;
@@ -287,18 +484,92 @@ function SolarVisual({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
         const pulse = Math.sin(time * 0.8 + i * 0.12) * 0.5 + 0.5;
 
         const inner = radius * 1.02;
-        const outer = radius * (1.12 + wave * 0.27 + pulse * 0.035);
+        const baseOuter = radius * (1.12 + wave * 0.27 + pulse * 0.035);
+
+        // Only selected rays become active flares
+        const isFlare = random(i * 17 + 91) > 0.925;
+
+        // Each flare has its own animation cycle
+        const phase = random(i * 31 + 17) * Math.PI * 2;
+        const speed = 0.35 + random(i * 13 + 7) * 0.45;
+
+        const cycle = Math.sin(time * speed + phase) * 0.5 + 0.5;
+
+        // Smooth emergence and disappearance
+        const activity =
+          smoothstep(0.25, 0.72, cycle) * (1 - smoothstep(0.84, 1, cycle));
+
+        // Small independent sideways movement
+        const drift = isFlare
+          ? Math.sin(time * 0.38 + phase) * 0.018 +
+            Math.sin(time * 0.21 + phase * 1.7) * 0.012
+          : 0;
+
+        const flareAngle = angle + drift;
+
+        // Flares grow beyond the normal corona
+        const flareGrowth = isFlare
+          ? activity * (0.12 + random(i * 23 + 4) * 0.22)
+          : 0;
+
+        const outer = baseOuter + radius * flareGrowth;
+
+        const startX = Math.cos(flareAngle) * inner;
+        const startY = Math.sin(flareAngle) * inner;
+        const endX = Math.cos(flareAngle) * outer;
+        const endY = Math.sin(flareAngle) * outer;
+
+        // Original subtle rays remain mostly unchanged
+        const baseOpacity = 0.12 + wave * 0.23 + pulse * 0.08;
+        const baseWidth = 0.5 + wave * 0.8;
+
+        const flareOpacity = activity * 0.48;
+        const flareWidth = activity * 1.6;
 
         ctx.beginPath();
-        ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
-        ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
 
-        ctx.strokeStyle = `rgba(215, 164, 108, ${
-          0.12 + wave * 0.23 + pulse * 0.08
-        })`;
+        ctx.strokeStyle = `rgba(215, 164, 108, ${baseOpacity + flareOpacity})`;
 
-        ctx.lineWidth = 0.5 + wave * 0.8;
+        ctx.lineWidth = baseWidth + flareWidth;
+        ctx.lineCap = "round";
         ctx.stroke();
+
+        // Soft rounded plasma tip on active flares
+        if (isFlare && activity > 0.025) {
+          const tipRadius =
+            radius * (0.008 + activity * (0.009 + random(i * 41 + 5) * 0.009));
+
+          const glowRadius = tipRadius * (3.5 + activity * 2);
+
+          const glow = ctx.createRadialGradient(
+            endX,
+            endY,
+            0,
+            endX,
+            endY,
+            glowRadius,
+          );
+
+          glow.addColorStop(0, `rgba(255, 210, 157, ${activity * 0.42})`);
+
+          glow.addColorStop(0.35, `rgba(231, 165, 105, ${activity * 0.2})`);
+
+          glow.addColorStop(1, "rgba(190, 115, 70, 0)");
+
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(endX, endY, glowRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Bright rounded plasma bead
+          ctx.fillStyle = `rgba(255, 207, 151, ${activity * 0.58})`;
+
+          ctx.beginPath();
+          ctx.arc(endX, endY, tipRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       ctx.restore();
@@ -316,7 +587,7 @@ function SolarVisual({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
-        ctx.font = `italic ${radius * 0.85}px Georgia, serif`;
+        ctx.font = `italic ${radius * 0.75}px Georgia, serif`;
         ctx.fillStyle = "#d9ad7d";
 
         ctx.shadowColor = "rgba(205, 151, 96, 0.55)";
@@ -407,7 +678,7 @@ function SolarVisual({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
       });
 
       time += 0.012;
-    };
+    };;;
 
     // Single animation loop
     const animate = () => {
@@ -445,6 +716,7 @@ function SolarVisual({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
     <div className="absolute inset-0 h-full w-full">
       <canvas
         ref={canvasRef}
+        data-solar-hero-canvas
         aria-hidden="true"
         className="absolute inset-0 h-full w-full"
       />
@@ -1024,24 +1296,18 @@ export default function HomePage() {
               >
                 <Link
                   href="#expertise"
-                  className="group inline-flex items-center gap-4 rounded-full border border-accent bg-accent px-7 py-4 text-sm font-medium tracking-wide text-background transition-colors hover:bg-accent-light"
+                  className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-accent bg-accent px-7 text-[13px] font-medium tracking-wide text-background shadow-[0_0_20px_rgba(181,126,78,0.08)] transition-all duration-500 hover:border-accent-light hover:bg-accent-light hover:shadow-[0_0_28px_rgba(181,126,78,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   Explore my work
-                  <ArrowDown
-                    size={17}
-                    className="transition-transform duration-300 group-hover:translate-y-1"
-                  />
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
 
                 <Link
                   href="/contact"
-                  className="group inline-flex items-center gap-4 rounded-full border border-border px-7 py-4 text-sm font-medium text-foreground transition-all duration-300 hover:border-accent hover:bg-accent/[0.07]"
+                  className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-border bg-transparent px-7 text-[13px] font-medium tracking-wide text-foreground transition-all duration-500 hover:border-accent/60 hover:bg-accent/[0.05] hover:shadow-[0_0_22px_rgba(181,126,78,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   Get in touch
-                  <ArrowUpRight
-                    size={17}
-                    className="text-accent transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
-                  />
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
               </motion.div>
             </motion.div>
@@ -1067,20 +1333,18 @@ export default function HomePage() {
         >
           <div className={`${pageWidth} py-24 sm:py-32`}>
             {/* SECTION INTRO */}
-            <div className="mb-16 grid gap-8 lg:mb-20 lg:grid-cols-[1fr_0.8fr] lg:items-end">
-              <div>
-                <p className="eyebrow mb-5">01 / What I do</p>
+            <div className="mb-16 max-w-3xl lg:mb-20">
+              <p className="eyebrow mb-5">01 / What I do</p>
 
-                <h2 className="section-heading">
-                  Engineering with
-                  <br />
-                  <span className="font-display font-normal italic text-accent">
-                    purpose.
-                  </span>
-                </h2>
-              </div>
+              <h2 className="section-heading">
+                Engineering with
+                <br />
+                <span className="font-display font-normal italic text-accent">
+                  purpose.
+                </span>
+              </h2>
 
-              <p className="max-w-xl text-base leading-8 text-muted lg:justify-self-end">
+              <p className="mt-5 max-w-2xl text-base leading-8 text-muted">
                 My work centres on building dependable backend systems,
                 connecting services, and turning business requirements into
                 practical software.
@@ -1269,18 +1533,22 @@ export default function HomePage() {
                   useful products.
                 </p>
 
-                <Link
-                  href="/contact"
-                  className="group mt-10 inline-flex items-center gap-4 rounded-full border border-accent/50 bg-accent px-7 py-4 text-sm font-semibold text-background transition-all duration-300 hover:border-accent-light hover:bg-accent-light"
+                {/* BUTTONS */}
+                <motion.div
+                  variants={reveal}
+                  className="mt-10 flex flex-wrap items-center gap-4"
                 >
-                  Start a conversation
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background/10">
-                    <ArrowUpRight
-                      size={16}
-                      className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </span>
-                </Link>
+                  <Link
+                    href="/contact"
+                    className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-accent/50 bg-accent px-7 text-[13px] font-semibold tracking-wide text-background shadow-[0_0_20px_rgba(181,126,78,0.1)] transition-all duration-500 hover:border-accent-light hover:bg-accent-light hover:shadow-[0_0_32px_rgba(181,126,78,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    Start a conversation
+                    <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-background/10">
+                      <span className="absolute inset-0 rounded-full border border-background/20 transition-transform duration-700 group-hover:scale-110 group-hover:rotate-180" />
+                      <ArrowUpRight className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </Link>
+                </motion.div>
               </div>
 
               {/* DEVELOPER ORBIT */}

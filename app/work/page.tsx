@@ -9,10 +9,12 @@ import {
   ExternalLink,
   Layers3,
   Smartphone,
+  Mail,
   X,
 } from "lucide-react";
 
 import Layout from "@/components/layout";
+import PageWorkVisual from "@/components/PageWorkVisual";
 import {
   Dialog,
   DialogClose,
@@ -339,7 +341,8 @@ function ProjectImage({ project }: { project: Project }) {
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
         />
-        <span className="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent" />
+
+        <span className="absolute inset-0 bg-gradient-to-t from-background/30 via-transparent to-transparent" />
       </span>
     );
   }
@@ -347,12 +350,11 @@ function ProjectImage({ project }: { project: Project }) {
   return (
     <span className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-surface-elevated">
       <span className="absolute inset-0 bg-grid opacity-40" />
+
       <span className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-accent/10 blur-3xl" />
+
       <span className="relative font-display text-7xl text-foreground/10 transition-transform duration-700 group-hover:scale-110">
         {initials}
-      </span>
-      <span className="absolute bottom-4 left-5 text-[10px] uppercase tracking-[0.28em] text-muted">
-        {project.category}
       </span>
     </span>
   );
@@ -377,56 +379,58 @@ function ProjectCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{
-        duration: 0.45,
-        delay: shouldReduceMotion ? 0 : Math.min(index * 0.06, 0.24),
+        duration: 0.55,
+        delay: shouldReduceMotion ? 0 : Math.min(index * 0.07, 0.28),
+        ease: "easeOut",
       }}
-      whileHover={shouldReduceMotion ? undefined : { y: -5 }}
+      whileHover={shouldReduceMotion ? undefined : { y: -4 }}
       onClick={() => onSelect(project)}
       aria-haspopup="dialog"
       aria-label={`View details for ${project.title}`}
       className="group w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-background"
     >
-      <span className="block overflow-hidden rounded-xl border border-border bg-surface transition-colors duration-300 group-hover:border-accent/50">
+      {/* PROJECT PREVIEW */}
+      <span className="mb-5 block overflow-hidden border border-border bg-surface-elevated transition-colors duration-500 group-hover:border-accent/40">
         <ProjectImage project={project} />
+      </span>
 
-        <span className="block p-5 sm:p-6">
-          <span className="mb-4 flex items-center justify-between gap-3">
-            <span className="text-[10px] uppercase tracking-[0.2em] text-accent">
-              {project.category}
-            </span>
-            <ArrowUpRight
-              size={17}
-              className="shrink-0 text-muted transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent"
-            />
-          </span>
-
-          <span className="mb-2 block font-display text-2xl text-foreground">
+      {/* PROJECT INFORMATION */}
+      <span className="block">
+        {/* TITLE */}
+        <span className="mb-3 flex items-center justify-between gap-3">
+          <span className="block font-display text-2xl text-foreground transition-colors duration-300 group-hover:text-accent sm:text-3xl">
             {project.title}
           </span>
+          <ArrowUpRight
+            size={17}
+            className="shrink-0 text-muted transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent"
+          />
+        </span>
 
-          <span className="mb-5 block text-sm leading-7 text-muted">
-            {project.description}
-          </span>
+        {/* DESCRIPTION */}
+        <span className="mb-5 block text-sm leading-7 text-muted line-clamp-2">
+          {project.description}
+        </span>
 
-          <span className="mb-4 flex flex-wrap gap-2">
-            {project.technologies.slice(0, 4).map((technology) => (
-              <span
-                key={technology}
-                className="rounded-md border border-border px-2.5 py-1 text-[10px] tracking-wide text-muted"
-              >
-                {technology}
-              </span>
-            ))}
-            {project.technologies.length > 4 && (
-              <span className="rounded-md border border-border px-2.5 py-1 text-[10px] text-muted">
-                +{project.technologies.length - 4}
-              </span>
-            )}
-          </span>
+        {/* TECHNOLOGY PREVIEW */}
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4">
+          {project.technologies.slice(0, 3).map((technology, techIndex) => (
+            <span
+              key={technology}
+              className="flex items-center gap-3 text-[10px] tracking-wide text-subtle"
+            >
+              {techIndex > 0 && (
+                <span className="h-1 w-1 rounded-full bg-accent/60" />
+              )}
+              {technology}
+            </span>
+          ))}
 
-          <span className="block border-t border-border pt-4 text-[10px] uppercase tracking-[0.16em] text-subtle">
-            {project.status}
-          </span>
+          {project.technologies.length > 3 && (
+            <span className="text-[10px] text-accent">
+              +{project.technologies.length - 3}
+            </span>
+          )}
         </span>
       </span>
     </motion.button>
@@ -456,93 +460,187 @@ export default function WorkPage() {
     <Layout>
       <main className="min-h-screen bg-background">
         {/* PAGE INTRO */}
-        <section className="page-container section-spacing pb-12 sm:pb-16">
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55 }}
-            className="max-w-3xl"
-          >
-            <p className="eyebrow mb-5">A selection of my work</p>
+        <section className="relative isolate flex min-h-[calc(100svh-80px)] flex-col overflow-hidden border-b border-border">
+          {/* SUBTLE AMBIENCE */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-40 top-0 -z-10 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(181,126,78,0.08)_0%,rgba(181,126,78,0.025)_42%,transparent_70%)] blur-2xl"
+          />
+          
+          <div className="pointer-events-none absolute -right-[7%] top-[43%] z-0 hidden w-[52%] max-w-[760px] -translate-y-1/2 lg:block">
+            <PageWorkVisual shouldReduceMotion={shouldReduceMotion ?? false} />
+          </div>
 
-            <h1 className="font-display text-5xl leading-[1.08] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-              Work &amp; <span className="italic text-accent">projects.</span>
-            </h1>
+          <div className="relative z-10 mx-auto flex w-[92%] max-w-[1680px] flex-1 flex-col justify-between py-20 sm:py-24 lg:py-28">
+            {/* INTRO HEADING */}
+            <motion.div
+              initial="hidden"
+              animate="visible"
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: {
+                    staggerChildren: shouldReduceMotion ? 0 : 0.14,
+                  },
+                },
+              }}
+              className="relative my-auto"
+            >
+              <motion.p
+                variants={{
+                  hidden: { opacity: 0, y: 16 },
+                  visible: { opacity: 1, y: 0 },
+                }}
+                transition={{ duration: 0.65, ease: "easeOut" }}
+                className="mb-8 font-mono text-xs font-medium tracking-[0.18em] text-accent"
+              >
+                A selection of my work
+              </motion.p>
 
-            <p className="muted-text mt-7 max-w-2xl text-base leading-8 sm:text-lg">
-              A collection of applications, backend systems and websites
-              I&apos;ve contributed to or developed. From production
-              applications and business workflows to independent projects built
-              from the ground up.
-            </p>
-          </motion.div>
+              <motion.h1
+                variants={{
+                  hidden: { opacity: 0, y: 20 },
+                  visible: { opacity: 1, y: 0 },
+                }}
+                transition={{ duration: 0.75, ease: "easeOut" }}
+                className="max-w-[1400px] text-[clamp(3.75rem,9vw,9rem)] font-medium leading-[0.92] tracking-[-0.085em] text-foreground"
+              >
+                Work &amp;{" "}
+                <span className="font-display font-normal italic text-accent">
+                  projects.
+                </span>
+              </motion.h1>
 
-          {/* CAPABILITIES */}
-          <div className="mt-14 grid grid-cols-1 gap-5 border-y border-border py-7 sm:grid-cols-3 sm:gap-8">
-            <div className="flex items-center gap-4">
-              <Code2 className="shrink-0 text-accent" size={20} />
-              <div>
-                <p className="text-sm text-foreground">Backend systems</p>
-                <p className="mt-1 text-xs text-muted">
-                  APIs, business logic &amp; integrations
+              {/* DESCRIPTION */}
+              <motion.div
+                variants={{
+                  hidden: { opacity: 0, y: 16 },
+                  visible: { opacity: 1, y: 0 },
+                }}
+                transition={{ duration: 0.65, ease: "easeOut" }}
+                className="mt-10 max-w-2xl sm:mt-12"
+              >
+                <p className="text-base leading-8 text-muted sm:text-lg sm:leading-9">
+                  A collection of applications, backend systems and websites
+                  I&apos;ve contributed to or developed. From production
+                  applications and business workflows to independent projects
+                  built from the ground up.
                 </p>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
 
-            <div className="flex items-center gap-4">
-              <Layers3 className="shrink-0 text-accent" size={20} />
-              <div>
-                <p className="text-sm text-foreground">Product development</p>
-                <p className="mt-1 text-xs text-muted">
-                  Applications &amp; workflows
-                </p>
-              </div>
-            </div>
+            {/* CAPABILITIES */}
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.45, ease: "easeOut" }}
+              className="mt-20 grid grid-cols-1 gap-8 border-y border-border py-8 sm:grid-cols-3 sm:gap-8 sm:py-9 lg:mt-24"
+            >
+              {/* BACKEND */}
+              <div className="flex items-start gap-4">
+                <Code2
+                  className="mt-1 shrink-0 text-accent"
+                  size={20}
+                  strokeWidth={1.5}
+                />
 
-            <div className="flex items-center gap-4">
-              <Smartphone className="shrink-0 text-accent" size={20} />
-              <div>
-                <p className="text-sm text-foreground">Full-stack work</p>
-                <p className="mt-1 text-xs text-muted">
-                  Web, frontend &amp; mobile
-                </p>
+                <div>
+                  <p className="text-sm text-foreground">Backend systems</p>
+                  <p className="mt-2 text-sm leading-7 text-muted">
+                    APIs, business logic &amp; integrations
+                  </p>
+                </div>
               </div>
-            </div>
+
+              {/* PRODUCT DEVELOPMENT */}
+              <div className="flex items-start gap-4">
+                <Layers3
+                  className="mt-1 shrink-0 text-accent"
+                  size={20}
+                  strokeWidth={1.5}
+                />
+
+                <div>
+                  <p className="text-sm text-foreground">Product development</p>
+                  <p className="mt-2 text-sm leading-7 text-muted">
+                    Applications &amp; workflows
+                  </p>
+                </div>
+              </div>
+
+              {/* FULL STACK */}
+              <div className="flex items-start gap-4">
+                <Smartphone
+                  className="mt-1 shrink-0 text-accent"
+                  size={20}
+                  strokeWidth={1.5}
+                />
+
+                <div>
+                  <p className="text-sm text-foreground">Full-stack work</p>
+                  <p className="mt-2 text-sm leading-7 text-muted">
+                    Web, frontend &amp; mobile
+                  </p>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </section>
 
         {/* FEATURED PROJECTS */}
-        <section className="page-container pb-20 sm:pb-28">
-          <div className="mb-9 flex items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow mb-3">01 / Selected work</p>
-              <h2 className="section-heading">Featured projects</h2>
+        <section className="relative border-b border-border">
+          <div className="mx-auto w-[92%] max-w-[1680px] py-24 sm:py-28 lg:py-32">
+            {/* SECTION INTRO */}
+            <div className="mb-14 flex flex-col justify-between gap-6 sm:mb-16 sm:flex-row sm:items-end">
+              <div>
+                <p className="mb-5 font-mono text-xs font-medium tracking-[0.18em] text-accent">
+                  01 / Selected work
+                </p>
+
+                <h2 className="text-4xl font-medium tracking-[-0.055em] text-foreground sm:text-5xl lg:text-6xl">
+                  Featured{" "}
+                  <span className="font-display font-normal italic text-accent">
+                    projects.
+                  </span>
+                </h2>
+              </div>
+
+              <p className="max-w-xs text-sm leading-7 text-muted sm:text-right">
+                A closer look at selected work.
+              </p>
             </div>
 
-            <span className="hidden text-xs tracking-wide text-muted sm:block">
-              A closer look at selected work
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {featuredProjects.map((project, index) => (
-              <ProjectCard
-                key={project.title}
-                project={project}
-                index={index}
-                onSelect={setSelectedProject}
-              />
-            ))}
+            {/* PROJECT GRID */}
+            <div className="grid grid-cols-1 gap-x-7 gap-y-12 md:grid-cols-2 xl:grid-cols-3 xl:gap-y-16">
+              {featuredProjects.map((project, index) => (
+                <ProjectCard
+                  key={project.title}
+                  project={project}
+                  index={index}
+                  onSelect={setSelectedProject}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
         {/* PROJECT ARCHIVE */}
-        <section className="border-t border-border bg-surface/40 py-20 sm:py-28">
-          <div className="page-container">
-            <div className="mb-9">
-              <p className="eyebrow mb-3">02 / More projects</p>
-              <h2 className="section-heading">Project archive</h2>
-              <p className="muted-text mt-4 max-w-xl text-sm leading-7">
+        <section className="relative border-t border-border bg-surface/30">
+          <div className="mx-auto w-[92%] max-w-[1680px] py-24 sm:py-28 lg:py-32">
+            {/* SECTION INTRO */}
+            <div className="mb-12 max-w-2xl sm:mb-14">
+              <p className="mb-5 font-mono text-xs font-medium tracking-[0.18em] text-accent">
+                02 / More projects
+              </p>
+
+              <h2 className="text-4xl font-medium tracking-[-0.055em] text-foreground sm:text-5xl lg:text-6xl">
+                Project{" "}
+                <span className="font-display font-normal italic text-accent">
+                  archive.
+                </span>
+              </h2>
+
+              <p className="mt-6 max-w-xl text-sm leading-8 text-muted sm:text-base">
                 Other professional contributions, backend projects and websites
                 across different technologies and domains.
               </p>
@@ -550,7 +648,7 @@ export default function WorkPage() {
 
             {/* CATEGORY FILTERS */}
             <div
-              className="mb-9 flex gap-2 overflow-x-auto pb-2"
+              className="mb-12 flex flex-wrap items-center gap-x-7 gap-y-4 sm:mb-14 sm:gap-x-9"
               role="group"
               aria-label="Filter projects by category"
             >
@@ -563,13 +661,21 @@ export default function WorkPage() {
                     type="button"
                     onClick={() => setSelectedCategory(category)}
                     aria-pressed={isActive}
-                    className={`shrink-0 rounded-full border px-4 py-2 text-xs transition-colors duration-200 ${
+                    className={`group relative py-2 text-[13px] transition-colors duration-300 ${
                       isActive
-                        ? "border-accent bg-accent text-background"
-                        : "border-border bg-transparent text-muted hover:border-accent/60 hover:text-foreground"
+                        ? "text-accent"
+                        : "text-muted hover:text-foreground"
                     }`}
                   >
                     {category}
+
+                    <span
+                      className={`absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent transition-all duration-300 ${
+                        isActive
+                          ? "scale-100 opacity-100"
+                          : "scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100"
+                      }`}
+                    />
                   </button>
                 );
               })}
@@ -579,7 +685,7 @@ export default function WorkPage() {
             {archiveProjects.length > 0 ? (
               <motion.div
                 layout
-                className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+                className="grid grid-cols-1 gap-x-7 gap-y-12 md:grid-cols-2 xl:grid-cols-3 xl:gap-y-16"
               >
                 {archiveProjects.map((project, index) => (
                   <ProjectCard
@@ -591,7 +697,7 @@ export default function WorkPage() {
                 ))}
               </motion.div>
             ) : (
-              <p className="border border-dashed border-border py-12 text-center text-sm text-muted">
+              <p className="border border-dashed border-border py-16 text-center text-sm text-muted">
                 No projects in this category.
               </p>
             )}
@@ -599,30 +705,61 @@ export default function WorkPage() {
         </section>
 
         {/* CLOSING CTA */}
-        <section className="page-container section-spacing">
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-surface px-7 py-12 sm:px-12 sm:py-16">
-            <div className="ambient-glow pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full opacity-30" />
+        <section className="relative overflow-hidden border-t border-border">
+          {/* SUBTLE AMBIENCE */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-40 top-0 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(181,126,78,0.08)_0%,rgba(181,126,78,0.025)_42%,transparent_70%)] blur-2xl"
+          />
 
-            <div className="relative max-w-2xl">
-              <p className="eyebrow mb-4">Have something in mind?</p>
+          <div className="relative mx-auto flex min-h-[480px] w-[92%] max-w-[1680px] flex-col justify-between gap-16 py-24 sm:py-28 lg:min-h-[540px] lg:py-32">
+            {/* CLOSING STATEMENT */}
+            <div>
+              <p className="eyebrow mb-8">What can we create?</p>
 
-              <h2 className="font-display text-3xl leading-tight text-foreground sm:text-4xl">
-                Let&apos;s build something
-                <span className="italic text-accent"> meaningful.</span>
+              <h2 className="max-w-5xl text-[clamp(3rem,7vw,7rem)] font-medium leading-[0.98] tracking-[-0.07em] text-foreground">
+                Good work starts
+                <br />
+                <span className="font-display font-normal italic text-accent">
+                  with a conversation.
+                </span>
               </h2>
+            </div>
 
-              <p className="muted-text mt-5 max-w-lg text-sm leading-7">
-                Interested in working together or discussing a project? I&apos;d
-                be happy to hear from you.
+            {/* CLOSING DETAILS */}
+            <div className="flex flex-col gap-10 border-t border-border pt-8 sm:flex-row sm:items-end sm:justify-between lg:pt-10">
+              <p className="max-w-xl text-sm leading-8 text-muted sm:text-base">
+                Have a project, an interesting problem or an idea worth
+                exploring? I&apos;d love to hear about it and see where the
+                conversation leads.
               </p>
 
-              <a
-                href="/contact"
-                className="mt-8 inline-flex items-center gap-3 rounded-full border border-accent bg-accent px-6 py-3 text-xs font-medium tracking-wide text-background transition-colors hover:bg-accent-light"
-              >
-                Get in touch
-                <ArrowUpRight size={15} />
-              </a>
+              {/* ACTIONS */}
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                {/* PRIMARY */}
+                <a
+                  href="/contact"
+                  className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-accent bg-accent px-7 text-[13px] font-medium tracking-wide text-background shadow-[0_0_20px_rgba(181,126,78,0.08)] transition-all duration-500 hover:border-accent-light hover:bg-accent-light hover:shadow-[0_0_28px_rgba(181,126,78,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  Start a conversation
+                  <ArrowUpRight
+                    size={16}
+                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+
+                {/* SECONDARY */}
+                <a
+                  href="mailto:your-email@example.com"
+                  className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-border bg-transparent px-7 text-[13px] font-medium tracking-wide text-foreground transition-all duration-500 hover:border-accent/60 hover:bg-accent/[0.05] hover:shadow-[0_0_22px_rgba(181,126,78,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  Email me
+                  <Mail
+                    size={16}
+                    className="transition-transform duration-300 group-hover:-translate-y-0.5"
+                  />
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -634,7 +771,7 @@ export default function WorkPage() {
             if (!open) setSelectedProject(null);
           }}
         >
-          <DialogContent className="max-h-[90vh] overflow-y-auto border-border bg-surface p-0 text-foreground sm:max-w-2xl">
+          <DialogContent className="max-h-[90vh] overflow-y-auto border-border bg-surface p-0 text-foreground sm:max-w-3xl">
             {selectedProject && (
               <>
                 <div className="relative">
@@ -678,7 +815,7 @@ export default function WorkPage() {
                       {selectedProject.technologies.map((technology) => (
                         <span
                           key={technology}
-                          className="rounded-md border border-border px-3 py-2 text-xs text-muted"
+                          className="border border-border px-3 py-2 text-xs text-muted"
                         >
                           {technology}
                         </span>
