@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
+import PageHero from "@/components/PageHero";
 import {
   ArrowUpRight,
   Code2,
@@ -450,135 +451,30 @@ export default function WorkPage() {
     <Layout>
       <main className="min-h-screen bg-background">
         {/* PAGE INTRO */}
-        <section className="relative isolate flex min-h-[calc(100svh-80px)] flex-col overflow-hidden border-b border-border">
-          {/* SUBTLE AMBIENCE */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-40 top-0 -z-10 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(181,126,78,0.08)_0%,rgba(181,126,78,0.025)_42%,transparent_70%)] blur-2xl"
-          />
-          
-          <div className="pointer-events-none absolute -right-[7%] top-[43%] z-0 hidden w-[52%] max-w-[760px] -translate-y-1/2 lg:block">
+        <PageHero
+          eyebrow="A selection of my work"
+          title={
+            <>
+              Work &amp;{" "}
+              <span className="font-display font-normal italic text-accent">
+                projects.
+              </span>
+            </>
+          }
+          description="A collection of applications, backend systems and websites I've contributed to or developed. From production applications and business workflows to independent projects built from the ground up."
+          visual={
             <PageWorkVisual shouldReduceMotion={shouldReduceMotion ?? false} />
-          </div>
-
-          <div className="relative z-10 mx-auto flex w-[92%] max-w-[1680px] flex-1 flex-col justify-between py-20 sm:py-24 lg:py-28">
-            {/* INTRO HEADING */}
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={{
-                hidden: {},
-                visible: {
-                  transition: {
-                    staggerChildren: shouldReduceMotion ? 0 : 0.14,
-                  },
-                },
-              }}
-              className="relative my-auto"
-            >
-              <motion.p
-                variants={{
-                  hidden: { opacity: 0, y: 16 },
-                  visible: { opacity: 1, y: 0 },
-                }}
-                transition={{ duration: 0.65, ease: "easeOut" }}
-                className="mb-8 font-mono text-xs font-medium tracking-[0.18em] text-accent"
-              >
-                A selection of my work
-              </motion.p>
-
-              <motion.h1
-                variants={{
-                  hidden: { opacity: 0, y: 20 },
-                  visible: { opacity: 1, y: 0 },
-                }}
-                transition={{ duration: 0.75, ease: "easeOut" }}
-                className="max-w-[1400px] text-[clamp(3.75rem,9vw,9rem)] font-medium leading-[0.92] tracking-[-0.085em] text-foreground"
-              >
-                Work &amp;{" "}
-                <span className="font-display font-normal italic text-accent">
-                  projects.
-                </span>
-              </motion.h1>
-
-              {/* DESCRIPTION */}
-              <motion.div
-                variants={{
-                  hidden: { opacity: 0, y: 16 },
-                  visible: { opacity: 1, y: 0 },
-                }}
-                transition={{ duration: 0.65, ease: "easeOut" }}
-                className="mt-10 max-w-2xl sm:mt-12"
-              >
-                <p className="text-base leading-8 text-muted sm:text-lg sm:leading-9">
-                  A collection of applications, backend systems and websites
-                  I&apos;ve contributed to or developed. From production
-                  applications and business workflows to independent projects
-                  built from the ground up.
-                </p>
-              </motion.div>
-            </motion.div>
-
-            {/* CAPABILITIES */}
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, delay: 0.45, ease: "easeOut" }}
-              className="mt-20 grid grid-cols-1 gap-8 border-y border-border py-8 sm:grid-cols-3 sm:gap-8 sm:py-9 lg:mt-24"
-            >
-              {/* BACKEND */}
-              <div className="flex items-start gap-4">
-                <Code2
-                  className="mt-1 shrink-0 text-accent"
-                  size={20}
-                  strokeWidth={1.5}
-                />
-
-                <div>
-                  <p className="text-sm text-foreground">Backend systems</p>
-                  <p className="mt-2 text-sm leading-7 text-muted">
-                    APIs, business logic &amp; integrations
-                  </p>
-                </div>
-              </div>
-
-              {/* PRODUCT DEVELOPMENT */}
-              <div className="flex items-start gap-4">
-                <Layers3
-                  className="mt-1 shrink-0 text-accent"
-                  size={20}
-                  strokeWidth={1.5}
-                />
-
-                <div>
-                  <p className="text-sm text-foreground">Product development</p>
-                  <p className="mt-2 text-sm leading-7 text-muted">
-                    Applications &amp; workflows
-                  </p>
-                </div>
-              </div>
-
-              {/* FULL STACK */}
-              <div className="flex items-start gap-4">
-                <Smartphone
-                  className="mt-1 shrink-0 text-accent"
-                  size={20}
-                  strokeWidth={1.5}
-                />
-
-                <div>
-                  <p className="text-sm text-foreground">Full-stack work</p>
-                  <p className="mt-2 text-sm leading-7 text-muted">
-                    Web, frontend &amp; mobile
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
+          }
+          highlights={[
+            { icon: Code2, title: "Backend systems", text: "APIs, business logic & integrations" },
+            { icon: Layers3, title: "Product development", text: "Applications & workflows" },
+            { icon: Smartphone, title: "Full-stack work", text: "Web, frontend & mobile" },
+          ]}
+          scrollTo="projects"
+        />
 
         {/* FEATURED PROJECTS */}
-        <section className="relative border-b border-border">
+        <section id="projects" className="relative border-b border-border">
           <div className="mx-auto w-[92%] max-w-[1680px] py-24 sm:py-28 lg:py-32">
             {/* SECTION INTRO */}
             <div className="mb-14 flex flex-col justify-between gap-6 sm:mb-16 sm:flex-row sm:items-end">
