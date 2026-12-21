@@ -30,7 +30,6 @@ function BrandMark() {
   );
 }
 
-
 function FooterSolarVisual({
   shouldReduceMotion,
 }: {
@@ -120,23 +119,6 @@ function FooterSolarVisual({
       const cx = width / 2;
       const cy = height;
 
-      // SOFT SOLAR ATMOSPHERE
-      const glow = ctx.createRadialGradient(
-        cx,
-        cy - radius * 0.25,
-        radius * 0.1,
-        cx,
-        cy - radius * 0.25,
-        radius * 2.1,
-      );
-
-      glow.addColorStop(0, "rgba(201, 155, 109, 0.12)");
-      glow.addColorStop(0.45, "rgba(181, 138, 98, 0.055)");
-      glow.addColorStop(1, "rgba(181, 138, 98, 0)");
-
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, width, height);
-
       // PARTICLES
       particles.forEach((particle, index) => {
         const isSunParticle = index < 850;
@@ -212,7 +194,6 @@ function FooterSolarVisual({
     </div>
   );
 }
-
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
