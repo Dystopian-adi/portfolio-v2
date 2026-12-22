@@ -1,7 +1,7 @@
 "use client";
 
 import { visibleLoop } from "@/lib/visible-loop";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import SolarVisual from "@/components/SolarVisual";
 import Link from "next/link";
 import {
@@ -569,9 +569,26 @@ function DeveloperOrbit({
     </div>
   );
 }
+const ATMOSPHERE_FADE = "linear-gradient(to bottom, transparent 0, #000 40vh, #000 calc(100% - 40vh), transparent 100%)";
+
+// Warm light under the pointer, used by the hero buttons
+function glowMove(event: React.PointerEvent<HTMLElement>) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+}
 
 export default function HomePage() {
   const shouldReduceMotion = useReducedMotion() ?? false;
+
+  // Scroll dusk: the hero sun rises slightly and dims as you scroll away
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const sunY = useTransform(heroProgress, [0, 1], [0, -70]);
+  const duskOpacity = useTransform(heroProgress, [0, 0.85], [0, 0.6]);
 
   const reveal = shouldReduceMotion
     ? { hidden: { opacity: 1 }, visible: { opacity: 1 } }
@@ -581,7 +598,10 @@ export default function HomePage() {
     <Layout>
       <div className="relative overflow-hidden bg-background">
         {/* HERO */}
-        <section className="relative flex min-h-[calc(100svh-76px)] items-center">
+        <section
+          ref={heroRef}
+          className="relative z-[1] flex min-h-[calc(100svh-76px)] items-center"
+        >
           {/* MOBILE CORNER SUN */}
           <div
             aria-hidden="true"
@@ -599,14 +619,25 @@ export default function HomePage() {
               <MobileSolarVisual shouldReduceMotion={shouldReduceMotion} />
             </div>
           </div>
-          {/* DESKTOP ATMOSPHERE */}
+          {/* DESKTOP ATMOSPHERE: extends 40vh past the hero on both sides, so nothing ends at the hero edge. The mask fades it out. */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="pointer-events-none absolute inset-0 z-0 hidden lg:block"
+            style={{
+              ...(shouldReduceMotion ? {} : { y: sunY }),
+              maskImage: ATMOSPHERE_FADE,
+              WebkitMaskImage: ATMOSPHERE_FADE,
+            }}
+            className="pointer-events-none absolute inset-x-0 -bottom-[40vh] -top-[40vh] z-0 hidden lg:block"
           >
             <SolarVisual shouldReduceMotion={shouldReduceMotion} />
+            {!shouldReduceMotion && (
+              <motion.div
+                style={{ opacity: duskOpacity }}
+                className="absolute inset-0 bg-[radial-gradient(circle_1150px_at_76%_50%,rgba(92,38,18,0.75),rgba(7,8,11,0.85)_70%)]"
+              />
+            )}
           </motion.div>
 
           {/* HERO CONTENT */}
@@ -638,12 +669,36 @@ export default function HomePage() {
               {/* Name */}
               <motion.h1
                 variants={reveal}
-                className="whitespace-nowrap text-[clamp(3.5rem,7.2vw,7.5rem)] font-medium leading-none tracking-[-0.075em] text-foreground"
+                className="relative whitespace-nowrap text-[clamp(3.5rem,7.2vw,7.5rem)] font-medium leading-none tracking-[-0.075em] text-foreground"
               >
                 Aditya{" "}
                 <span className="font-display font-normal italic text-accent">
                   Bhatt.
                 </span>
+                {!shouldReduceMotion && (
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ backgroundPositionX: "100%" }}
+                    animate={{ backgroundPositionX: "0%" }}
+                    transition={{
+                      duration: 1.4,
+                      delay: 1.9,
+                      ease: "easeInOut",
+                    }}
+                    className="pointer-events-none absolute inset-0 bg-clip-text text-transparent"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(100deg, transparent 42%, rgba(255,236,200,0.95) 50%, transparent 58%)",
+                      backgroundSize: "250% 100%",
+                      WebkitBackgroundClip: "text",
+                    }}
+                  >
+                    Aditya{" "}
+                    <span className="font-display font-normal italic">
+                      Bhatt.
+                    </span>
+                  </motion.span>
+                )}
               </motion.h1>
 
               {/* Introduction */}
@@ -662,7 +717,8 @@ export default function HomePage() {
               >
                 <Link
                   href="#expertise"
-                  className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-accent bg-accent px-7 text-[13px] font-medium tracking-wide text-background shadow-[0_0_20px_rgba(181,126,78,0.08)] transition-all duration-500 hover:border-accent-light hover:bg-accent-light hover:shadow-[0_0_28px_rgba(181,126,78,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  onPointerMove={glowMove}
+                  className="group relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:opacity-0 before:transition-opacity before:duration-300 before:bg-[radial-gradient(130px_circle_at_var(--mx,50%)_var(--my,50%),rgba(255,214,160,0.4),transparent_70%)] hover:before:opacity-100 inline-flex h-14 items-center justify-center gap-3 rounded-full border border-accent bg-accent px-7 text-[13px] font-medium tracking-wide text-background shadow-[0_0_20px_rgba(181,126,78,0.08)] transition-all duration-500 hover:border-accent-light hover:bg-accent-light hover:shadow-[0_0_28px_rgba(181,126,78,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   Explore my work
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -670,7 +726,8 @@ export default function HomePage() {
 
                 <Link
                   href="/contact"
-                  className="group inline-flex h-14 items-center justify-center gap-3 rounded-full border border-border bg-transparent px-7 text-[13px] font-medium tracking-wide text-foreground transition-all duration-500 hover:border-accent/60 hover:bg-accent/[0.05] hover:shadow-[0_0_22px_rgba(181,126,78,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  onPointerMove={glowMove}
+                  className="group relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:opacity-0 before:transition-opacity before:duration-300 before:bg-[radial-gradient(130px_circle_at_var(--mx,50%)_var(--my,50%),rgba(255,214,160,0.4),transparent_70%)] hover:before:opacity-100 inline-flex h-14 items-center justify-center gap-3 rounded-full border border-border bg-transparent px-7 text-[13px] font-medium tracking-wide text-foreground transition-all duration-500 hover:border-accent/60 hover:bg-accent/[0.05] hover:shadow-[0_0_22px_rgba(181,126,78,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   Get in touch
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
