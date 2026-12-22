@@ -1,7 +1,15 @@
 "use client";
 
 import { visibleLoop } from "@/lib/visible-loop";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import LightSweep from "@/components/LightSweep";
 import SolarVisual from "@/components/SolarVisual";
 import Link from "next/link";
 import {
@@ -19,6 +27,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Layout from "@/components/layout";
+import ScrollShip from "@/components/ScrollShip";
 import { site } from "@/lib/site";
 
 const pageWidth = "mx-auto w-[92%] max-w-[1680px]";
@@ -571,6 +580,27 @@ function DeveloperOrbit({
 }
 const ATMOSPHERE_FADE = "linear-gradient(to bottom, transparent 0, #000 40vh, #000 calc(100% - 40vh), transparent 100%)";
 
+// A column number that lights up once the scroll line reaches it
+function LitNumber({
+  children,
+  progress,
+  at,
+}: {
+  children: string;
+  progress: MotionValue<number>;
+  at: number;
+}) {
+  const opacity = useTransform(progress, [at - 0.08, at], [0, 1]);
+  return (
+    <span className="relative font-mono text-xs tracking-[0.2em] text-subtle">
+      {children}
+      <motion.span aria-hidden="true" style={{ opacity }} className="absolute inset-0 text-accent">
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
 // Warm light under the pointer, used by the hero buttons
 function glowMove(event: React.PointerEvent<HTMLElement>) {
   const rect = event.currentTarget.getBoundingClientRect();
@@ -588,6 +618,17 @@ export default function HomePage() {
     offset: ["start start", "end start"],
   });
   const sunY = useTransform(heroProgress, [0, 1], [0, -70]);
+  // Expertise: a line along the top fills as you scroll through the section
+  const gridRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: gridProgress } = useScroll({
+    target: gridRef,
+    offset: ["start 80%", "end 55%"],
+  });
+  const gridSmooth = useSpring(gridProgress, {
+    stiffness: 110,
+    damping: 24,
+    mass: 0.7,
+  });
   const duskOpacity = useTransform(heroProgress, [0, 0.85], [0, 0.6]);
 
   const reveal = shouldReduceMotion
@@ -760,11 +801,13 @@ export default function HomePage() {
               <p className="eyebrow mb-5">01 / What I do</p>
 
               <h2 className="section-heading">
-                Engineering with
-                <br />
-                <span className="font-display font-normal italic text-accent">
-                  purpose.
-                </span>
+                <LightSweep>
+                  Engineering with
+                  <br />
+                  <span className="font-display font-normal italic text-accent">
+                    purpose.
+                  </span>
+                </LightSweep>
               </h2>
 
               <p className="mt-5 max-w-2xl text-base leading-8 text-muted">
@@ -775,7 +818,11 @@ export default function HomePage() {
             </div>
 
             {/* EXPERTISE AREAS */}
-            <div className="grid gap-0 border-y border-border md:grid-cols-3 md:divide-x md:divide-border">
+            <div
+              ref={gridRef}
+              className="relative grid gap-0 border-y md:border-x border-border md:grid-cols-3 md:divide-x md:divide-border"
+            >
+              <ScrollShip progress={gridSmooth} />
               {focusAreas.map((area, index) => {
                 const Icon = area.icon;
 
@@ -789,15 +836,30 @@ export default function HomePage() {
                       duration: 0.55,
                       delay: shouldReduceMotion ? 0 : index * 0.1,
                     }}
-                    className="group relative flex min-h-[330px] flex-col px-2 py-9 md:px-7 md:py-10 lg:px-10"
+                    onPointerMove={glowMove}
+                    className="group relative isolate flex min-h-[330px] flex-col px-2 py-9 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:opacity-0 before:transition-opacity before:duration-500 before:bg-[radial-gradient(320px_circle_at_var(--mx,50%)_var(--my,50%),rgba(226,177,122,0.09),transparent_70%)] group-hover:before:opacity-100 hover:before:opacity-100 md:px-7 md:py-10 lg:px-10"
                   >
                     {/* NUMBER + ICON */}
                     <div className="mb-14 flex items-center justify-between">
-                      <span className="font-mono text-xs tracking-[0.2em] text-subtle">
-                        / {area.number}
-                      </span>
+                      {shouldReduceMotion ? (
+                        <span className="font-mono text-xs tracking-[0.2em] text-subtle">
+                          / {area.number}
+                        </span>
+                      ) : (
+                        <LitNumber progress={gridSmooth} at={index / 3 + 0.08}>
+                          {`/ ${area.number}`}
+                        </LitNumber>
+                      )}
 
-                      <div className="flex h-11 w-11 items-center justify-center rounded-full border border-border transition-all duration-500 group-hover:border-accent/50 group-hover:bg-accent/5">
+                      <div className="relative flex h-11 w-11 items-center justify-center rounded-full border border-border transition-all duration-500 group-hover:border-accent/50 group-hover:bg-accent/5">
+                        {/* Satellite: orbits the circle while the column is hovered */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:animate-[spin_3s_linear_infinite] group-hover:opacity-100"
+                        >
+                          <span className="absolute -top-[3px] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_rgba(226,177,122,0.9)]" />
+                        </span>
+
                         <Icon
                           size={20}
                           strokeWidth={1.35}
@@ -819,18 +881,33 @@ export default function HomePage() {
 
                     {/* TECHNOLOGIES */}
                     <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2 pt-10">
-                      {area.technologies.map((technology) => (
-                        <span
+                      {area.technologies.map((technology, techIndex) => (
+                        <motion.span
                           key={technology}
+                          initial={
+                            shouldReduceMotion ? false : { opacity: 0, y: 8 }
+                          }
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 1 }}
+                          transition={{
+                            duration: 0.4,
+                            delay: 0.3 + index * 0.1 + techIndex * 0.07,
+                          }}
                           className="font-mono text-[10px] uppercase tracking-[0.12em] text-subtle transition-colors duration-300 group-hover:text-accent/80"
                         >
                           {technology}
-                        </span>
+                        </motion.span>
                       ))}
                     </div>
 
-                    {/* HOVER ACCENT */}
-                    <div className="absolute bottom-0 left-0 h-px w-0 bg-accent transition-all duration-500 group-hover:w-full" />
+                    {/* HOVER: a bright point on the bottom edge that follows the pointer */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    >
+                      <div className="h-px bg-[radial-gradient(180px_circle_at_var(--mx,50%)_50%,rgba(226,177,122,0.95),transparent_70%)]" />
+                      <div className="-mt-px h-[5px] bg-[radial-gradient(240px_circle_at_var(--mx,50%)_0%,rgba(226,177,122,0.22),transparent_70%)] blur-[2px]" />
+                    </div>
                   </motion.article>
                 );
               })}
