@@ -934,12 +934,12 @@ export default function HomePage() {
 
               <Link
                 href="/work"
-                className="group inline-flex w-fit items-center gap-3 border-b border-border pb-3 text-sm text-muted transition-colors duration-300 hover:border-accent hover:text-accent"
+                onPointerMove={glowMove}
+                className="group relative isolate overflow-hidden before:absolute before:inset-0 before:-z-10 before:opacity-0 before:transition-opacity before:duration-300 before:bg-[radial-gradient(130px_circle_at_var(--mx,50%)_var(--my,50%),rgba(255,214,160,0.4),transparent_70%)] hover:before:opacity-100 inline-flex h-14 items-center justify-center gap-3 rounded-full border border-border bg-transparent px-7 text-[13px] font-medium tracking-wide text-foreground transition-all duration-500 hover:border-accent/60 hover:bg-accent/[0.05] hover:shadow-[0_0_22px_rgba(181,126,78,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 View all projects
                 <ArrowUpRight
-                  size={16}
-                  className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
               </Link>
             </div>
@@ -949,6 +949,7 @@ export default function HomePage() {
               {projects.map((project, index) => (
                 <motion.article
                   key={project.index}
+                  onPointerMove={glowMove}
                   initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
@@ -956,15 +957,35 @@ export default function HomePage() {
                     duration: 0.5,
                     delay: shouldReduceMotion ? 0 : index * 0.07,
                   }}
-                  className="group relative grid gap-6 border-b border-border py-9 transition-colors duration-300 sm:grid-cols-[72px_1fr_48px] sm:items-center sm:gap-8 lg:grid-cols-[100px_1fr_56px] lg:py-12"
+                  className="group relative isolate grid gap-6 overflow-hidden border-b border-border py-9 pl-3 transition-colors duration-300
+                  before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:opacity-0 before:transition-opacity before:duration-500
+                  before:bg-[radial-gradient(320px_circle_at_var(--mx,50%)_var(--my,50%),rgba(226,177,122,0.09),transparent_70%)]
+                  group-hover:before:opacity-100 hover:before:opacity-100
+                  sm:grid-cols-[72px_1fr_48px] sm:items-center sm:gap-8 sm:pl-4
+                  lg:grid-cols-[100px_1fr_56px] lg:py-12 lg:pl-5"
                 >
-                  {/* PROJECT INDEX */}
-                  <span className="font-mono text-xs tracking-[0.15em] text-subtle transition-colors duration-300 group-hover:text-accent">
-                    / {project.index}
-                  </span>
+                  {/* PROJECT INDEX + SOLAR IGNITION */}
+                  <div className="relative z-10 flex items-center gap-3 pl-2 sm:pl-3 lg:pl-4">
+                    <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
+                      {/* SOLAR CORONA */}
+                      <span className="absolute inset-0 scale-75 rounded-full border border-accent/30 opacity-0 transition-all duration-700 group-hover:scale-125 group-hover:opacity-100" />
+
+                      {/* ORBIT */}
+                      <span className="absolute inset-[-3px] rounded-full border border-dashed border-accent/30 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:animate-[spin_8s_linear_infinite]">
+                        <span className="absolute -top-[2px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_7px_rgba(226,177,122,0.9)]" />
+                      </span>
+
+                      {/* SUN CORE */}
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent/50 shadow-[0_0_5px_rgba(226,177,122,0.25)] transition-all duration-500 group-hover:scale-150 group-hover:bg-[#FFE0B8] group-hover:shadow-[0_0_12px_rgba(226,177,122,0.9)]" />
+                    </span>
+
+                    <span className="font-mono text-xs tracking-[0.15em] text-subtle transition-colors duration-300 group-hover:text-accent">
+                      / {project.index}
+                    </span>
+                  </div>
 
                   {/* PROJECT DETAILS */}
-                  <div>
+                  <div className="relative z-10">
                     <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-accent">
                       {project.category}
                     </p>
@@ -993,7 +1014,7 @@ export default function HomePage() {
                   <Link
                     href="/work"
                     aria-label={`Explore ${project.title} in the work portfolio`}
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-muted transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-background sm:justify-self-end lg:h-12 lg:w-12"
+                    className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border text-muted transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-background sm:justify-self-end lg:h-12 lg:w-12"
                   >
                     <ArrowUpRight
                       size={19}
@@ -1001,8 +1022,13 @@ export default function HomePage() {
                     />
                   </Link>
 
-                  {/* HOVER ACCENT */}
-                  <div className="absolute bottom-0 left-0 h-px w-0 bg-accent transition-all duration-500 group-hover:w-full" />
+                  {/* POINTER-TRACKING SOLAR EDGE */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 left-0 z-10 h-px w-full opacity-0 transition-opacity duration-300
+              bg-[radial-gradient(300px_circle_at_var(--mx,50%)_50%,rgba(226,177,122,0.95),transparent_72%)]
+              group-hover:opacity-100"
+                  />
                 </motion.article>
               ))}
             </div>
